@@ -1,6 +1,6 @@
 ---
 name: tlea-mcp
-description: Use the Technology Library East Asia (TLEA) MCP server — 9 read-only tools (search, resolve, get_entity, get_entities, list_records, facets, stats, list_gaps, list_terms) over a curated East Asian energy-technology evidence base with zh/ja/ko termbase resolution. Covers the session handshake (initialize → mcp-session-id), authentication (Access JWT or estate key with catalog:read), the per-kind filter contract, CJK query strategy, and the edge gotchas (Cloudflare 1010 on python-urllib, 421 host allow-list, mandatory trailing slash). Use when asked to query TLEA, tlea.hilir.app, tlea-api.hilir.app or the hilir-tlea plugin, or to find East Asian energy technology records, standards, vendors, projects or documents.
+description: Use the Technology Library East Asia (TLEA) MCP server — 9 read-only tools (search, resolve, get_entity, get_entities, list_records, facets, stats, list_gaps, list_terms) over a curated East Asian energy-technology evidence base with zh/ja/ko termbase resolution. Covers the stateless connection (plain POST, no session id), authentication (Access JWT or estate key with catalog:read), the per-kind filter contract, CJK query strategy, and the edge gotchas (Cloudflare 1010 on python-urllib, 421 host allow-list, trailing slash). Use when asked to query TLEA, tlea.hilir.app, tlea-api.hilir.app or the hilir-tlea plugin, or to find East Asian energy technology records, standards, vendors, projects or documents.
 ---
 
 # TLEA MCP (Technology Library East Asia)
@@ -36,28 +36,21 @@ Credential rules that were deliberately settled and must not be "simplified":
   lapsed — the fix is minting a new estate key in the Access account page, not extracting
   the shown-once secret.
 
-## Session flow (raw client recipe)
+## Raw client recipe (stateless)
 
-Streamable HTTP, session-based: initialize once, then carry `mcp-session-id` on every call.
-The initialize response carries server `instructions` — the at-connection agent loop
-(orient with facets/stats, browse with list_records, fetch by id, `rank` not `score`,
-licence-label rules, the CJK termbase loop); read it before your first tool call.
+Streamable HTTP with `stateless_http=True`: every call is one self-contained POST. There is no
+`mcp-session-id`, and `initialize` is optional for a raw client (an MCP client still sends it; the
+response carries the server `instructions`, the at-connection agent loop). Replies arrive as SSE
+`data: ` lines.
 
 ```bash
-BASE="https://tlea-api.hilir.app/mcp"
+BASE="https://tlea-api.hilir.app/mcp/"
 TOKEN="…"   # Access JWT or estate key with catalog:read
 H=(-H "Authorization: Bearer $TOKEN" -H "accept: application/json, text/event-stream" \
    -H "content-type: application/json")
 
-# 1. initialize — capture the session id from the response headers
-SID=$(curl -fsS -D - -o /dev/null "${H[@]}" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"agent","version":"1.0"}}}' "$BASE/" | tr -d '\r' | sed -n 's/^[Mm][Cc][Pp]-[Ss][Ee][Ss][Ss][Ii][Oo][Nn]-[Ii][Dd]: //p')
-# 2. notifications/initialized (no id, no response expected)
-curl -fsS "${H[@]}" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","method":"notifications/initialized"}' "$BASE/"
-# 3. tools/list
-curl -fsS "${H[@]}" -H "mcp-session-id: $SID" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' "$BASE/"
-# 4. tools/call
-curl -fsS "${H[@]}" -H "mcp-session-id: $SID" \
-  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"facets","arguments":{}}}' "$BASE/"
+curl -fsS "${H[@]}" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "$BASE"
+curl -fsS "${H[@]}" -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"facets","arguments":{}}}' "$BASE"
 ```
 
 If an MCP client (not raw curl) shows an old tool list, that is a **per-session tool
@@ -67,8 +60,8 @@ cache** — reconnect and it refreshes. A short description is a stale cache, no
 
 | Tool | Purpose |
 |---|---|
-| `search(q, kind?, sector?, discipline?, region?, reuse_level?, lang?, limit?)` | Hybrid keyword+vector search. CJK queries are resolved through the termbase first; an unresolved CJK phrase is still searched by meaning via embeddings. Returns `rows`, `total`, and the `resolution` that was applied |
-| `resolve(q, lang?)` | The diagnostic door: how a query would resolve (termbase / alias / semantic) and the English query `search` would actually run. Call it when a CJK query underperforms — the fix is termbase vocabulary, not rephrasing |
+| `search(q, kind?, sector?, discipline?, region?, reuse_level?, lang?, limit?, offset?)` | Hybrid keyword+vector search. CJK queries are resolved through the termbase first; an unresolved CJK phrase is still searched by meaning via embeddings (multilingual-e5-large), and plain-language English descriptions work too. Returns `rows`, `total`, and the `resolution` that was applied |
+| `resolve(q, lang?)` | The diagnostic door: how a query would resolve (`resolved_by`: termbase / alias / cache / mt / none) and the English query `search` would actually run. Call it when a CJK query underperforms — the fix is termbase vocabulary, not rephrasing |
 | `get_entity(kind, id)` | One record by kind + id; ids are stable slugs from `search`/`list_records` |
 | `get_entities(kind, ids)` | Batch fetch, ≤20 slugs; found/missing split, duplicates collapsed, unknown kind raises |
 | `list_records(kind, sector?, country?, status?, q?, filters?, limit?, offset?)` | Browse a kind without ids. Returns `count` (page), `total` (all matches), `offset`, and is **filter-honest**: `applied` vs `ignored` say which filters reached the query |
@@ -107,8 +100,9 @@ Every row carries licence and quality metadata; quote it with any figure you tak
   label. Never strip or downplay it in a summary.
 - `verification`, `quality_tier`, `last_verified` — provenance strength.
 - `claim: true` marks a vendor-published figure; say so when citing it.
-- Documents marked `full-text-restricted` return metadata only — that is a licence
-  boundary, not a fetch failure. Don't retry it.
+- Restricted text is served to an authenticated caller when a body exists. A document that returns
+  metadata only says so in `body_available` — that is a licence or collection boundary, not a fetch
+  failure. Don't retry it.
 
 Per-kind `list_records` filters (common four named; the rest inside `filters`):
 
