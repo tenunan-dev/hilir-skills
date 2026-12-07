@@ -29,8 +29,9 @@ Credential rules that were deliberately settled and must not be "simplified":
 - **Any valid, unexpired estate key with `catalog:read` passes the MCP door.** There is no
   per-door key registration — a 401 from an old key means the key is expired/revoked, not
   "unregistered".
-- `x-api-key` is the internal edge→container secret only. **A public request sending it is
-  rejected.**
+- The public door also accepts `x-api-key: <JWT or estate key>` for connector clients
+  (`Authorization` wins when both are present). It never forwards a caller's credential: on the
+  edge→container hop that header carries the internal key.
 - The `hilir-tlea` ZCode plugin channel authenticates itself with its own credential
   (`hilirToken` in `~/.zcode/cli/plugin-secrets.json`); if the plugin 401s, its key has
   lapsed — the fix is minting a new estate key in the Access account page, not extracting
