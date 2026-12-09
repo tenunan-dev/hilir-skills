@@ -1,6 +1,6 @@
 ---
 name: dwsim-mcp
-description: Run chemical process simulation through the HILIR DWSIM MCP server (dwsim.hilir.app) — build and solve steady-state and dynamic flowsheets (streams, 44 unit operations, reactions, PID control), mass/energy balances, pump curves with NPSHr, pipe hydraulics, shell-and-tube heat-exchanger rating, distillation screening, scenario sweeps and dynamics/PID-tuning studies. Use it whenever the user asks to simulate, model, flash, distil, compress, pump, heat or size a chemical process; asks for flowsheet results such as flows, duties, temperatures, pressures, pump head/NPSH or pipe pressure drop; asks for a dynamic response, PID tuning or interlock study; or asks why a flowsheet does not solve. Do NOT use it for drawings — PFDs, P&IDs, plot plans and isometrics belong to JELAS CAD (DWSIM renders a topology PNG only) — or for electrical studies (Thunderbolt owns the SLD, load-flow and short circuit).
+description: Run chemical process simulation through the HILIR DWSIM MCP server (dwsim.hilir.app) — build and solve steady-state and dynamic flowsheets (streams, 45 unit operations, reactions, PID control), mass/energy balances, pump curves with NPSHr, pipe hydraulics, shell-and-tube heat-exchanger rating, distillation screening, scenario sweeps and dynamics/PID-tuning studies. Use it whenever the user asks to simulate, model, flash, distil, compress, pump, heat or size a chemical process; asks for flowsheet results such as flows, duties, temperatures, pressures, pump head/NPSH or pipe pressure drop; asks for a dynamic response, PID tuning or interlock study; or asks why a flowsheet does not solve. Do NOT use it for drawings — PFDs, P&IDs, plot plans and isometrics belong to JELAS CAD (DWSIM renders a topology PNG only) — or for electrical studies (Thunderbolt owns the SLD, load-flow and short circuit).
 ---
 
 # DWSIM — process simulation over MCP
@@ -16,7 +16,7 @@ tool is self-describing: trust the tool description over memory.
 
 Deep reference, public and current: **read https://dwsim.hilir.app/llms.txt before a
 complex build** (one-screen capability brief). With repo access
-(`github.com/tenunan-dev/hilir-dwsim`) the deeper contracts are `AGENTS.md` (usage
+(`github.com/tenunan-dev/hilir-dwsim`) the deeper contracts are `docs/AGENT-USAGE.md` (usage
 contract) and `reference/measured/unit-op-inputs.md` (measured per-unit input list).
 
 ## Connect
@@ -115,8 +115,8 @@ key carries the scope) — ask the human, don't retry.
   guessable — call it before monitor/event/controller) → `_monitor` → `_event` →
   `_state` save → `_run` → `_status` / `_series` (series is a decimated preview;
   `_export` writes the full CSV) → `_analyze`. Events take property **ids** (`PROP_CL_3`),
-  never display names; a display name may still register a broken event — check
-  `_event action=list`, `clear` the set, re-add with the id.
+  never display names (the HILIR fork validates the property before registering so bad
+  names no longer register duplicates).
 - **Interlocks.** `dwsim_indicator_add` (Analog/Digital/Level gauges with LL/L/H/HH
   alarms) feeds `dwsim_dynamics_cem` (alarm fires → set a property on a target).
 - **File discipline.** Scratch in `/tmp` (container-local, flat paths, no mkdir —
@@ -162,7 +162,7 @@ key carries the scope) — ask the human, don't retry.
 | `COMPOUND_DRIFT`, or every later solve `KeyNotFoundException: '<compound>'` | compounds were added after objects were built — unrepairable; rebuild, all compounds first |
 | `KeyNotFoundException` from `add_compounds` | database names only — `thermo_list_compounds` with `query`; there is no custom compound |
 | PID tuning refuses ("doesn't have a PID controller") | `unitop_add type=PIDController` + `dynamics_controller action=create` first; then tune with `action=set` |
-| `IndexOutOfRangeException` from `dynamics_event` | a display property name was passed (it may still have registered — `_event action:list`, `clear`, re-add with the id, e.g. `PROP_CL_3`) |
+| `dynamics_event` rejects a display property name | pass the property id (e.g. `PROP_CL_3`), never a display name; fork validates before registering so duplicates are no longer created |
 | phase values `null` | never flashed — "no data", not an error |
 | `get_xml` truncated at 50000 chars | intended — raise `max_chars` or use `flowsheet_save` |
 | `-32602` naming `flowsheet_id`, or "doesn't exist" after a restart | create or `dwsim_flowsheet_load` one — state lives in the engine process |
