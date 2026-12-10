@@ -75,10 +75,12 @@ Excluded by design (no skill, no audit row): `hilir-landing`, `hilir-access`,
    drifted. Every in-scope app repo now carries `skills/<name>/SKILL.md`
    (byte-identical) plus a `skills/README.md` pointing back here; dwsim/resources/
    techlib `.claude`/`.github` copies re-synced too.
-7. **hilir-memori is not a git repository locally** (no `.git`, no remote): its
-   `skills/` folder is written and byte-identical, but there is nothing to commit
-   or push until the repo is initialised/pushed from wherever it is hosted.
-   Flagged, not improvised.
+7. **hilir-memori had no git repository locally.** Resolved 2026-12-10 (same day):
+   `tenunan-dev/hilir-memori` was created PRIVATE on GitHub, the local folder was
+   initialised (`main`, 43 files, root commit `3ca1fc3`), `.dockerignore` added
+   (the repo's own open hygiene item) and agent-workspace dirs gitignored, tests
+   24 passed / 6 skipped, pushed and verified PRIVATE with default branch `main`.
+   Its `skills/hilir-memori/SKILL.md` mirror went up in that first commit.
 8. **NeqSim cannot be name-audited like the others**: it is a transparent proxy to
    Equinor's server. The skill therefore hardcodes only the discovery/validation
    and key study names taken from the Worker's own `llms.txt` in
