@@ -1,11 +1,11 @@
 ---
 name: conteng
-description: Annotate PDFs and images with mm-level precision through the Conteng MCP server (conteng.hilir.app) — highlights, boxes, arrows, numbered review pins, callouts, stamps, true redaction, page surgery, drawing coordinate-system registration, annotated exports and review reports. Use it whenever the user asks to mark up, annotate, review, comment on, redact, measure or check a PDF, plan, drawing or image; when asked "where is X on the drawing" in plant Easting/Northing; or to produce an annotated deliverable or a numbered review report.
+description: Annotate PDFs and images with mm-level precision through the Conteng MCP server (conteng.hilir.app) — highlights, boxes, arrows, numbered review pins, callouts, stamps, true redaction, page surgery, drawing coordinate-system registration, annotated exports, review reports, and creating/editing PDFs, images, DOCX, XLSX and PPTX deliverables. Use it whenever the user asks to mark up, annotate, review, comment on, redact, merge, measure or check a PDF, plan, drawing or image; create a PDF, DOCX, XLSX, PPTX or image from content; extract text, tables or images (OCR/vector geometry); ask "where is X on the drawing" in plant Easting/Northing; or produce an annotated deliverable or numbered review report.
 ---
 
 # Conteng — annotating documents and drawings over MCP
 
-Conteng is a remote MCP server at `https://conteng.hilir.app/mcp` (25 tools — `tools/list`
+Conteng is a remote MCP server at `https://conteng.hilir.app/mcp` (40 tools — `tools/list`
 is the live count). It stores a document
 byte-identically, keeps markup in an annotation store, and composes it onto a copy at
 view/export time — **the original is never modified**. Every tool is self-describing: read
@@ -106,6 +106,39 @@ Pages are **0-based** everywhere: `page` parameters, results, and the report's `
 Start each review round on its own **layer** (`conteng_layers`); exports and reports can
 include one layer, or `"all"`.
 
+## Creating and editing documents (no source file needed)
+
+Conteng also **creates** files: `conteng_create_pdf` (from markdown, blocks or html — page
+size, margins, header/footer with page numbers, metadata, outline), `conteng_create_image`,
+`conteng_create_docx`, `conteng_create_xlsx`, `conteng_create_pptx`. It **edits** PDFs and
+images: `conteng_edit_pdf` (insert/replace/erase text, images, shapes, watermark, form
+fill, merge another PDF, links, outline, crop, flatten, protect) and `conteng_edit_image`.
+Both return a **new** `file_id` — the source and its annotations are untouched and do not
+follow; annotate the produced file. Workflow: create or edit → `conteng_view` to verify →
+`conteng_export` → `conteng_download`. Read `conteng_info.form.fields` before `fill_form`.
+
+Reading: `conteng_text` (layout/markdown), `conteng_extract_tables`,
+`conteng_extract_images`, `conteng_ocr` (scans and raster images, incl. searchable-PDF
+mode), `conteng_vector_code` (vector PDFs as code — summary, then scene/svg/python).
+Combining: `conteng_merge_files`. Large files: `conteng_put_file_chunk` (upload in chunks),
+`conteng_download` with `chunk_bytes`+`offset` (8 MB inline cap), `conteng_transfer_url`
+(signed streaming URLs), `conteng_export(optimize=true, downsample_dpi=150)`.
+
+## All 40 tools (by family)
+
+- Files: `conteng_put_file`, `conteng_put_file_chunk`, `conteng_files`, `conteng_info`,
+  `conteng_rename_file`, `conteng_delete_file`, `conteng_new_from`, `conteng_pages`,
+  `conteng_merge_files`
+- Read: `conteng_view`, `conteng_text`, `conteng_ocr`, `conteng_extract_tables`,
+  `conteng_extract_images`, `conteng_vector_code`, `conteng_locate`, `conteng_geometry`
+- Annotate: `conteng_annotate`, `conteng_edit_annotation`, `conteng_remove_annotation`,
+  `conteng_layers`, `conteng_list_annotations`
+- Register: `conteng_grid`, `conteng_calibrate`, `conteng_set_scale`, `conteng_where`
+- Create/edit: `conteng_create_pdf`, `conteng_create_image`, `conteng_create_docx`,
+  `conteng_create_xlsx`, `conteng_create_pptx`, `conteng_edit_pdf`, `conteng_edit_image`
+- Deliver: `conteng_export`, `conteng_download`, `conteng_transfer_url`, `conteng_report`,
+  `conteng_diff`, `conteng_list_exports`, `conteng_delete_export`
+
 ## Traps
 
 - **`conteng_export` redacts for real.** Exported copies lose redacted content permanently;
@@ -131,9 +164,31 @@ include one layer, or `"all"`.
 - **Raster images have no text layer** — `conteng_locate` and `conteng_text` return
   nothing. Use `conteng_view` + your own vision, and `conteng_calibrate` for precision;
   `conteng_geometry` works on vector PDFs only.
-- **DOCX/XLSX/PPTX are unsupported** (phase 2). XPS/EPUB/MOBI/FB2/CBZ/SVG annotate via a
-  converted PDF copy.
+- **DOCX/XLSX/PPTX cannot be annotated, but are produced**: `conteng_create_docx`,
+  `conteng_create_xlsx` and `conteng_create_pptx` generate Office deliverables; Conteng does
+  not preview, annotate or edit them. Deliver them with `conteng_download` and omit
+  `export_id`. XPS/EPUB/MOBI/FB2/CBZ/SVG annotate via a converted PDF copy.
 - **Check `conteng_list_annotations` before a markup pass** — editing an existing mark beats
   duplicating one, and ids come only from that listing.
 - **`conteng_view` renders ≤10 pages per call**; use `crop` (fraction rect) to zoom borders,
   grid labels and fine details before registering a CRS.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows below still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

@@ -148,3 +148,39 @@ Use these to keep a document across conversations or to version a study
 - Out-of-scope on purpose: the engine does not size equipment for you — it
   checks what you declare. Combine with `hilir-techlib.find_figures` for
   equipment ratings and cost basis, and `hilir-cad` for drawing deliverables.
+
+## All 32 tools (exact names)
+
+- Authoring (stateless — thread the returned `network` into the next call):
+  `get_capabilities`, `create_network`, `list_example_networks`, `get_example_network`,
+  `get_network_schema`, `add_bus`, `add_source`, `add_transformer`, `add_breaker`,
+  `add_cable`, `add_load`, `add_motor`, `remove_element`, `update_element`,
+  `apply_changes`, `set_assumptions`, `validate_network`
+- Studies: `run_loadflow`, `run_shortcircuit`, `run_cable_check`, `run_coordination`,
+  `coordination_curves`, `run_motor_start`, `run_contingency`, `run_arc_flash`
+- Export: `export_diagram`, `export_svg`
+- Project storage (Worker-served, estate store): `project_save`, `project_list`,
+  `project_open`, `project_archive`, `project_purge`
+
+Call `get_capabilities` once per session — it lists what is implemented, what is refused
+by design, and the units. Trust `tools/list` over this list when they disagree.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows below still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

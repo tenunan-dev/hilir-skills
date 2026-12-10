@@ -152,3 +152,32 @@ Endpoints mirror the tools: `/stats`, `/facets`, `/gaps`, `/terms`, `/resolve`,
 (list + `/{id}`). `q` ≤ 500 chars, `limit` 1–100, lists carry `X-Total-Count`. Errors use
 `{"error":"..."}` with no stack trace, no SQL, no query text — the same is true of MCP
 responses; don't echo query text anywhere it could be logged as an error message.
+
+## All 9 tools (exact names)
+
+`facets` (exact filter codes — call before filtering), `stats` (layer inventory and load
+state), `search` (hybrid keyword+vector; read `matched_by`, never order by `score`),
+`resolve` (termbase translation of a zh/ja/ko query), `list_terms` (the termbase
+vocabulary — check it before composing a CJK query), `list_records` (browse one kind with
+filters; it reports which filters applied vs were ignored), `get_entity` (one record by
+id), `get_entities` (batch, ≤20 ids), `list_gaps` (what is not yet sourced).
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows below still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

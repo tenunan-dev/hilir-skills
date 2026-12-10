@@ -1,6 +1,6 @@
 ---
 name: mygis-mcp
-description: Use the mygis Malaysia GIS MCP server — 32 read-only tools (worldwide forward/reverse geocoding and place detection, Malaysia admin/cadastral lookup, land cover and land use, forest and Sarawak overlays, terrain, bathymetry, routing, static/satellite maps with Wayback history, 27 self-hosted snapshot layers including an offline OSM roads fallback and Canada/USGS oil & gas, construction site lens and the site_report aggregate) over free/open data. Covers the stateless connection (plain POST, no session id), authentication (Access JWT or estate key with catalog:read), the grouped tool loop, measurement and map recipes, degraded-mode behaviour (Overpass fallbacks, truncated scans, cross-source conflicts, FMRS unknown-not-outside), and the honesty rules (unstated blanks, coverage ≠ absence, centroid distances, JPPH = reference not transactions). Use when asked to query mygis, mygis.hilir.app or the hilir mygis plugin, or for any Malaysia location question — a point's admin chain, what's on the land there, zoning/flood/slope for a project site, plot comparison, ports/quarries near a site, or a map screenshot with numbers instead of pixel estimates. Geocoding/reverse geocoding work worldwide; overseas snapshot layers (Canada, Suriname, global oil & gas) are catalogue/query-only and are not part of the Malaysia admin/land tools.
+description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 32 read-only tools over free/open data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays, terrain/bathymetry, routing, static/satellite maps with Wayback history, 27 self-hosted snapshot layers with an offline OSM-roads fallback, the construction-site lens and site_report. Use when asked for any Malaysia location question — admin chain at a point, what's on the land, zoning/flood/slope for a site, ports/quarries near a site, or a map with numbers instead of pixel estimates.
 ---
 
 # mygis MCP (Malaysia GIS)
@@ -219,3 +219,23 @@ area, `route`/`sea_route` between them, one static_map marking both.
 - A 503 or an outage across a whole mirror family is possible — `service_status` first.
 - Anything a source answers HTTP 200 with an error body (FMRS stopped) surfaces here as an
   explicit `unknown` verdict — never quietly downgraded to a negative finding.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows below still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

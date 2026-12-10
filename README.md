@@ -1,71 +1,98 @@
 # hilir-skills
 
-Canonical home for Hilir agent skills. One subfolder per skill, each containing a
-`SKILL.md` in the portable [Agent Skills](https://agentskills.io) format that
-Claude Code, GitHub Copilot and ZCode all read:
+Canonical aggregator for the Hilir estate's agent skills. One subfolder per app, each
+containing a `SKILL.md` in the portable [Agent Skills](https://agentskills.io) format
+(frontmatter carries exactly `name` + `description`; `name` matches the subfolder):
 
 ```
 skills/<skill-name>/SKILL.md
 ```
 
-## Rules
+Every skill teaches an agent to use one live `*.hilir.app` MCP server: how to connect,
+the core loop, **every tool by its exact live name**, the working rules that bite, the
+honest limits, and how the same file is used in any client (see
+"Using these skills in any client" below). The copy here is canonical and
+byte-identical to the mirror in each app repo at `skills/<skill-name>/SKILL.md`
+(plus `.claude/skills/` / `.github/skills/` copies where those already existed).
+Fix a skill here first, then re-copy it to the app repo — never fork the content there.
 
-- **Frontmatter carries exactly `name` and `description`.** `name` matches the
-  subfolder (lowercase, hyphens). `description` is third-person, states what the
-  skill serves and ends with "use when …" triggers — it is the only text an
-  agent sees when deciding to load the skill, so triggers matter more than
-  completeness. Everything else lives in the body (progressive disclosure).
-- **The copy here is canonical.** App-local copies (`~/.agents/skills/…`,
-  `~/.zcode/skills/…`, a plugin's `skills/…`, `.github/skills/…` in an app
-  repo) are synced mirrors. Fix a skill by PRing here, then re-sync — do not
-  fork the content in an app.
-- **One skill = one folder.** A skill that outgrows a single file may add
-  sibling files (e.g. `examples.md`, a small CSV) and reference them with
-  relative paths from `SKILL.md`. Do not split a skill across several folders.
-- **Server-backed skills name their MCP server** in the body (e.g.
-  `hilir-thunderbolt`) and the tool names exactly as the server exposes them.
-  The skill must be verified against the server's own capability output, not
-  written from memory.
+## Scope
 
-## Current skills
+In scope (13 apps): TechLib, TLEA, 5M Resources, myGIS, Thunderbolt, Atur,
+Instrument, DWSIM, CAD, Conteng, Memori, Ruang, NeqSim.
 
-| Folder | Serves | MCP server | Canonical? |
+Out of scope (no skill here, by design): the landing page (`hilir-landing`), SSO/API-key
+service (`hilir-access`), and Market Intel / WoodMac (`woodmac-mcp`) — those are run
+from their own repos and are not agent-skill targets. `archive/` and `local-archive/`
+hold superseded material and are not skills.
+
+## Current skills (13)
+
+| Folder | Serves | MCP server | App repo |
 |---|---|---|---|
-| `skills/hilir-thunderbolt` | Electrical power-systems studies (IEC 60909, load flow, arc flash, coordination, N-1, project storage) | `thunderbolt.hilir.app/mcp` | yes |
-| `skills/conteng` | PDF/image annotation at mm precision (review pins, callouts, redaction, drawing CRS, exports, review reports) | `conteng.hilir.app/mcp` | yes |
-| `skills/hilir-cad` | Drawing generation via the JELAS CAD MCP server (PFD/P&ID/plan/GA/plot/iso/SLD, solids, MTO, issued A3/A1 sheets with sheet sets and an H&MB stream table, revision diff, DXF/DEXPI/STEP/STL) | `cad.hilir.app/mcp` | yes |
-| `skills/dwsim-mcp` | Chemical process simulation via the HILIR DWSIM MCP server (steady-state + dynamic flowsheets, reactions, PID tuning, pump curves with NPSHr, pipe hydraulics, shell-and-tube rating, distillation screening, scenario sweeps) | `dwsim.hilir.app/mcp` | yes |
-| `skills/techlib-mcp` | Oil/gas/petrochemical/energy technology evidence via the HILIR Technology Library (technology cards, costs with basis, vendors, equipment classes, plants and projects, source documents, standards, glossary, Postgres/graph layer) | `techlib-api.hilir.app/mcp` | yes |
-| `skills/tlea-mcp` | East Asian energy-technology evidence via TLEA (hybrid search with zh/ja/ko termbase resolution, per-kind filter contract, licence/reuse labels) | `tlea-api.hilir.app/mcp` | yes |
-| `skills/mygis-mcp` | Malaysia GIS via mygis (geocoding + admin/cadastral chain, land cover/use, forest and Sarawak overlays, terrain/bathymetry, routing, static/Wayback maps, self-hosted snapshot layers, construction site lens, site_report aggregate) | `mygis.hilir.app/mcp` | yes |
-| `skills/atur` | Project planning and the schedule record via Atur (CPM, DCMA 14-point health with OOS/float-erosion extras, SRA Monte Carlo, EVM/S-curve, EOT delay analysis, look-ahead, schedule diff, BOQ-vs-programme reconciliation, baseline freeze, test-project purge, Malaysian calendar data, and Gantt + report PDFs in the P6/MS-Project view) | `atur.hilir.app/mcp` | yes |
-| `skills/resources-mcp` | 5M Resources cost/man-hour catalog (man-hour norms, Money-class cost norms, escalation indices, material prices, labour rates, benchmarks) with content-hash verification and estimate seals | `resources.hilir.app/mcp` | yes |
+| `skills/techlib-mcp` | Technology evidence: cards, costs with basis, vendors, equipment, products, drawings, materials, projects, standards, glossary, SQL/graph (32 tools) | `techlib-api.hilir.app/mcp` | `hilir-tech-library` |
+| `skills/tlea-mcp` | East Asian energy-technology evidence: hybrid search, zh/ja/ko termbase, per-kind filters, licence labels (9 tools) | `tlea-api.hilir.app/mcp` | `technology-library-east-asia` |
+| `skills/resources-mcp` | 5M Resources: man-hour/cost norms, escalation with a named index, price/labour/equipment series, estimates with seals, BoE, actuals calibration (51 tools) | `resources.hilir.app/mcp` | `5m-resources` |
+| `skills/mygis-mcp` | Malaysia GIS: geocoding/admin chain, land cover/use, forest/Sarawak, terrain, routing, snapshot layers, construction-site lens (32 tools, read-only) | `mygis.hilir.app/mcp` | `mygis-mcp` |
+| `skills/hilir-thunderbolt` | Electrical studies: load flow, IEC 60909 short circuit, cable checks, coordination, motor starting, N-1, arc flash, project storage (32 tools) | `thunderbolt.hilir.app/mcp` | `hilir-thunderbolt` |
+| `skills/atur` | Scheduling: CPM/float, DCMA health, Monte Carlo P50/P80, EVM, delay/EOT, look-ahead, BOQ reconciliation, baselines, Gantt/report PDFs (27 tools) | `atur.hilir.app/mcp` | `hilir-atur` |
+| `skills/hilir-instrument` | I&C calculators: control valves, PSV, orifice, thermowell, loop power, PID tuning, SIL, C&E audit, gas dispersion, alarm KPIs, 4–20 mA/NAMUR (12 tools) | `instrument.hilir.app/mcp` | `hilir-instrument` |
+| `skills/dwsim-mcp` | Process simulation: steady-state + dynamic flowsheets, 45 unit ops, reactions, PID/dynamics, pump curves/NPSHr, HX rating, distillation screening (70 tools) | `dwsim.hilir.app/mcp` | `hilir-dwsim` |
+| `skills/hilir-cad` | Drawings & solids: PFD/P&ID/plan/GA/plot/iso/SLD, issued A3/A1 sheets, sheet sets, stream table, MTO, DXF/DEXPI/STEP/STL (41 tools) | `cad.hilir.app/mcp` | `hilir-cad` |
+| `skills/conteng` | Document/drawing markup & creation: mm-precision annotation, redaction, registration, OCR/tables/vector extraction, create/edit PDF-image-DOCX-XLSX-PPTX (40 tools) | `conteng.hilir.app/mcp` | `hilir-conteng` |
+| `skills/hilir-memori` | Private agent memory: pinned blocks, typed tables, run-state records, hybrid recall, knowledge graph; 14-day idle retention, run-state exempt (25 tools) | `memori.hilir.app/mcp` | `hilir-memori` |
+| `skills/hilir-ruang` | Temporary agent worktable: space codes, file write/patch/read/revert/chunked transfer; 72 h retention (12 tools) | `ruang.hilir.app/mcp` | `hilir-ruang` |
+| `skills/hilir-neqsim` | Upstream thermodynamics: flashes, phase envelopes, PVT/hydrate, process/dynamics, pipelines, API 521 relief/blowdown, flare networks (71 tools, Equinor NeqSim 3.30.0) | `neqsim.hilir.app/mcp` | `hilir-neqsim` |
 
-## Planned to migrate here
+Tool counts are the live `tools/list` counts at the last audit (2026-12-10) — see
+`mcp-audit.md`. Every skill names its tools exactly; when count and list disagree,
+`tools/list` wins (each skill says so).
 
-| Folder | Serves | Currently canonical at |
+## Using these skills in any client
+
+The same `SKILL.md` file works everywhere — clients differ only in where the folder
+goes and where the MCP credential lives. **Credentials never go in the skill file or
+in chat**; the estate key (or Access JWT) lives only in the client's MCP
+header/connector configuration, and the service name + scope per app are in each
+skill's Connect section.
+
+| Client | Skill loading | MCP connection |
 |---|---|---|
-| `skills/hilir-libraries` | Routing across the eight HILIR libraries (incl. Atur) | `ZCode Plugin/hilir-libraries/skills/hilir-libraries/` |
+| Claude Code / Claude | Native Agent Skills — copy the folder to `~/.claude/skills/<name>/` (personal), or commit `<app-repo>/.claude/skills/<name>/` | `claude mcp add --transport http <name> https://<app>.hilir.app/mcp --header "Authorization: Bearer <key>"` |
+| GitHub Copilot (repo) | Commit `<app-repo>/.github/skills/<name>/SKILL.md` | Repo `.github/mcp.json` / Copilot MCP settings, same URL + header |
+| Microsoft Copilot Studio | Paste the skill body into the agent **Instructions** (or a Topic) as operating guidance | Add the server as a **custom connector** (Streamable HTTP); credential in the connector's auth — for Memori pass `System.User.Id` as `user_id`, for Ruang let the agent call `storage_open` first |
+| ChatGPT | Paste the body into custom-GPT / developer instructions | MCP connector (developer mode) where available; otherwise hand-call the same `tools/call` JSON-RPC shapes |
+| Gemini | Paste the body into the Gem's instructions | MCP where the client supports it; otherwise hand-call as above |
+| Mistral (Le Chat / Vibe) | Paste the body into the agent instructions | MCP connector where supported (Memori and Ruang were built for Copilot Studio / Mistral Vibe-class clients) |
+| DeepSeek | Paste the body into the system prompt / agent config | MCP if the deployment supports it; otherwise hand-call as above. Start from the skill's loop — do not improvise tool names |
+| Z.ai (GLM) | Paste the body into the agent instructions | MCP if supported; otherwise hand-call as above |
 
-## How to install a skill from here into an app
+A client with **no** MCP support can still follow any skill: every Connect section
+gives the URL, headers and the exact JSON-RPC `tools/call` names, and most servers
+are stateless (one-shot calls, no session).
 
-| Surface | Where the copy goes |
-|---|---|
-| Claude Code / ZCode (personal) | `~/.agents/skills/<name>/` (or `~/.zcode/skills/<name>/`) |
-| Claude Code / ZCode (plugin) | `<plugin>/skills/<name>/` — bump the plugin version after sync |
-| GitHub Copilot (per app) | `<app-repo>/.github/skills/<name>/SKILL.md` |
-| Any other Agent-Skills host | Its own skill directory, same folder name |
+## Syncing (canonical → app repo)
 
-Because the format is the portable Agent Skills scheme (`name` + `description`
-frontmatter only), the same file works unchanged everywhere — the app decides
-where to put it, never how to rewrite it.
+```
+cp skills/<name>/SKILL.md  /home/tenunan/repos/<app-repo>/skills/<name>/SKILL.md
+# and, where they exist in the app repo:
+cp skills/<name>/SKILL.md  /home/tenunan/repos/<app-repo>/.claude/skills/<name>/SKILL.md
+cp skills/<name>/SKILL.md  /home/tenunan/repos/<app-repo>/.github/skills/<name>/SKILL.md
+```
 
-## Aligning other Hilir apps
+Verify byte-identity after copying (`sha256sum` both sides), then commit the skill
+paths in each affected repo. Each app repo's `skills/README.md` points back here.
 
-Other Hilir repos that ship or consume skills should:
+## Rules for contributors
 
-1. Follow the same `skills/<name>/SKILL.md` layout for any skill they carry.
-2. Keep the frontmatter contract above (`name` + `description` only).
-3. Treat this repo as the source of truth — add a sync step (or a note in their
-   README pointing at this repo) instead of maintaining a divergent copy.
-4. When adding a new skill, add its row to the table above.
+- Frontmatter is exactly `name` + `description`. `description` is third-person,
+  states what the skill serves and ends with "use when …" triggers; keep it
+  ≤ 1024 characters (the Agent Skills limit) — it is the only text an agent sees
+  when deciding to load the skill.
+- Verify against the server, not memory: name every live tool exactly, state the
+  live count, and re-check with `tools/list` / the server's `get_capabilities` /
+  `*_info`-style discovery tool at each audit. `mcp-audit.md` is the record.
+- One skill = one folder = one app. Do not add landing, access, or
+  Market Intel/WoodMac skills here.
+- No GitHub CI or deployments from this repo (standing policy): GitHub is code and
+  docs storage only; run all builds/tests/deploys from the Mini PC.

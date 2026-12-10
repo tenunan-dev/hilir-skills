@@ -5,7 +5,8 @@ description: Generate engineering drawings and 3D solids through the JELAS CAD M
 
 # JELAS CAD — drawing generation over MCP
 
-`cad.hilir.app` is a headless drafting service: you edit a **validated drawing document**;
+`cad.hilir.app` is a headless drafting service (41 tools — `tools/list` is the live count):
+you edit a **validated drawing document**;
 the engines (pyDEXPI, ezdxf, build123d) produce the deliverables, and every render/export
 composes a real drawing sheet. You never draw pixels — you place elements and connect them.
 The authoritative deep reference is the server's own guide — **read
@@ -43,7 +44,12 @@ skill and `GET /agent-guide` carry the deep detail on top of it.
    (`stream_no`, `circuit`, `kind:"signal"`) and the sheet rule.
 2. **Place on a grid you choose.** P&ID/diagram units vs civil/plot/iso metres — they do
    not convert. Flow left→right, one row per process line, ≥80 units between equipment
-   (symbols are ~60–140 units wide), instruments 60–70 above/below their equipment.
+   (symbols run to 100 wide and 140 tall — lay out by each kind's `extent` from
+   `symbol_library`, not by origin, or two 80-wide tanks 40 units apart clash),
+   instruments 60–70 above/below their equipment. Overlapping equipment/valve/instrument
+   outlines are **rejected at write time** with both refs — boundary kinds
+   (`package_boundary`, `circuit`, `sample_point`, `tie_in`, `off_page`, `battery_limit`)
+   are exempt because they enclose equipment.
 3. **Validate after every batch** (`drawing_validate`). Render/export **refuse** invalid
    drawings — that is deliberate, not a bug.
 4. **Deliver:** `drawing_render` (svg/png/pdf, content inlined while the reply stays
@@ -196,7 +202,9 @@ drawing exists. `drawing_delete` removes the drawing's own outputs by default.
 
 ## Limits — state these honestly to the user
 
-- **No auto-layout**: you choose every coordinate; overlaps are not detected.
+- **No auto-layout**: you choose every coordinate — nothing places symbols for you.
+  Overlapping outlines are refused at write time, but no clash-checking beyond the
+  symbols you place is done for you.
 - No wall/door boolean cuts, no dimension chains, no P&ID label collision avoidance.
 - Isometrics are sketch-grade (direction-list projection, not fabrication isos).
 - DEXPI export is structural (validated); property sets/classes are Phase B.
@@ -208,6 +216,22 @@ drawing exists. `drawing_delete` removes the drawing's own outputs by default.
 - **SLD draws and counts only** — sizing, protection coordination, arc flash and
   short-circuit results belong to Thunderbolt.
 
+## All 41 tools (by family)
+
+- Discover: `symbol_library`, `drawing_list`
+- Author: `drawing_create`, `drawing_open`, `drawing_duplicate`, `drawing_rename`,
+  `drawing_delete`, `element_add`, `element_update`, `element_delete`, `element_list`,
+  `line_add`, `line_update`, `line_delete`, `line_get`, `run_add`, `run_update`,
+  `run_delete`, `drawing_validate`
+- Deliver: `drawing_render`, `drawing_view`, `drawing_export`, `mto_extract`,
+  `drawing_set_title_block`, `drawing_set_stream_table`
+- Sets & revisions: `sheet_set_create`, `sheet_set_validate`, `drawing_diff`
+- Import: `drawing_upload_start`, `drawing_upload_chunk`, `drawing_upload_finish`,
+  `drawing_upload_abort`, `drawing_import`, `drawing_import_render`, `drawing_import_view`,
+  `sld_import_network`
+- Solids: `solid_create`
+- Outputs: `list_outputs`, `get_output`, `delete_output`, `prune_outputs`
+
 ## Chaining the estate
 
 - **DWSIM** mass/energy results (stream sizes, equipment) → become PFD/P&ID tags, the
@@ -218,3 +242,23 @@ drawing exists. `drawing_delete` removes the drawing's own outputs by default.
   boundary coordinates are *your input* — no connector supplies lot geometry.
 - **hilir-resources** man-hours and cost norms take the MTO quantities from `mto_extract`
   as their quantities.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows below still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

@@ -179,6 +179,38 @@ key carries the scope) — ask the human, don't retry.
 - **State is process-bound.** `flowsheet_id` lives until the engine restarts; anything
   that must survive goes through `dwsim_flowsheet_save` under `/opt/dwsim-mcp/data`.
 
+## All 70 tools (exact names, by family)
+
+- Flowsheet: `dwsim_flowsheet_create`, `dwsim_flowsheet_load`, `dwsim_flowsheet_save`,
+  `dwsim_flowsheet_close`, `dwsim_flowsheet_summary`, `dwsim_flowsheet_check`,
+  `dwsim_flowsheet_balance`, `dwsim_flowsheet_stream_table`,
+  `dwsim_flowsheet_degrees_of_freedom`, `dwsim_flowsheet_list_objects`,
+  `dwsim_flowsheet_set_units`, `dwsim_flowsheet_get_xml`
+- Thermo: `dwsim_thermo_list_compounds`, `dwsim_thermo_add_compounds`,
+  `dwsim_thermo_list_property_packages`, `dwsim_thermo_set_property_package`
+- Streams: `dwsim_stream_add_material`, `dwsim_stream_add_energy`,
+  `dwsim_stream_set_conditions`, `dwsim_stream_get_results`
+- Units: `dwsim_unitop_list_types`, `dwsim_unitop_add`, `dwsim_unitop_add_external`,
+  `dwsim_unitop_connect`, `dwsim_unitop_disconnect`, `dwsim_unitop_set`,
+  `dwsim_unitop_get_results`, `dwsim_object_remove`, `dwsim_object_rename`,
+  `dwsim_reactor_set_compounds`, `dwsim_pump_curve_set`, `dwsim_pipe_profile_set`
+- Reactions: `dwsim_reactionset_create`, `dwsim_reaction_add_conversion`,
+  `dwsim_reaction_add_equilibrium`, `dwsim_reaction_add_kinetic`,
+  `dwsim_reaction_edit`, `dwsim_reaction_remove`, `dwsim_reaction_list`
+- Solve: `dwsim_solve_run`, `dwsim_solve_diagnostics`, `dwsim_explain_finding`,
+  `dwsim_explain_result`
+- Graphics/indicators: `dwsim_graphic_add`, `dwsim_graphic_edit`, `dwsim_graphic_list`,
+  `dwsim_graphic_remove`, `dwsim_graphic_screenshot`, `dwsim_graphic_screenshot_to_file`,
+  `dwsim_indicator_add`
+- Scenarios: `dwsim_scenario_snapshot`, `dwsim_scenario_compare`
+- Dynamics/PID: `dwsim_dynamics_inspect`, `dwsim_dynamics_check`,
+  `dwsim_dynamics_setup`, `dwsim_dynamics_object`, `dwsim_dynamics_properties`,
+  `dwsim_dynamics_monitor`, `dwsim_dynamics_event`, `dwsim_dynamics_controller`,
+  `dwsim_dynamics_tune_pid`, `dwsim_dynamics_cem`, `dwsim_dynamics_diagnose`,
+  `dwsim_dynamics_state`, `dwsim_dynamics_run`, `dwsim_dynamics_status`,
+  `dwsim_dynamics_series`, `dwsim_dynamics_export`, `dwsim_dynamics_analyze`,
+  `dwsim_dynamics_abort`
+
 ## Chaining the estate
 
 - **JELAS CAD** takes the results (stream flows, sizes, duties) as PFD/P&ID tags and
@@ -187,3 +219,23 @@ key carries the scope) — ask the human, don't retry.
   no overlap with DWSIM.
 - **hilir-resources** estimates take quantities via the CAD MTO, which should already
   reflect DWSIM-derived sizes.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows below still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

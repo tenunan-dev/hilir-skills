@@ -1,6 +1,6 @@
 ---
 name: resources-mcp
-description: Use the 5M Resources MCP server (resources.hilir.app) to resource-load an EPC schedule with traceable numbers. 39 tools over 32,656 man-hour norms, 52,947 Money-class cost rates, 2,372 escalation indices, 3,155 raw source facts, labour/material prices and benchmarks. It answers "man-hours, crew, plant, duration, cost" with sourced figures plus a seal, builds P6/MSP schedule XML from norms, escalates rates with a named index, writes a Basis of Estimate, and records actuals for calibration. Covers the stateless handshake, Access auth and per-tool scopes, exact-match filter vocabulary, source basis and citation rules, restricted-licence publication gate, the product rules (never invent/convert/escalate silently), and routing to atur/mygis/techlib for work outside its domain. Use for 5M Resources, resources.hilir.app, or to find norms, cost rates, escalation factors, raw tender facts, consumption quantities, or build estimates/schedules/BoE for construction and process-industry projects.
+description: Use the 5M Resources MCP server (resources.hilir.app) to resource-load an EPC schedule with traceable numbers. 51 tools over man-hour norms, cost rates, escalation indices, raw facts, labour/material/equipment prices and benchmarks (read counts from get_catalog_info). It answers "man-hours, crew, plant, duration, cost" with sourced figures plus a seal, builds P6/MSP schedule XML from norms, escalates rates with a named index, writes a Basis of Estimate, and records actuals for calibration. Covers the stateless handshake, Access auth and per-tool scopes, exact-match filter vocabulary, source basis and citation rules, restricted-licence publication gate, the product rules (never invent/convert/escalate silently), and routing to atur/mygis/techlib for work outside its domain. Use for 5M Resources, resources.hilir.app, or to find norms, cost rates, escalation factors, raw tender facts, consumption quantities, or build estimates/schedules/BoE for construction and process-industry projects.
 ---
 
 # 5M Resources MCP (resource norms)
@@ -67,7 +67,7 @@ endpoint):
 | Scope | Grants |
 |---|---|
 | `catalog:read` | every read tool, `verify_seal`, `list_actuals` |
-| `estimate:run` | all 8 compute/export/import tools |
+| `estimate:run` | all 9 compute/export/import tools |
 | `actuals:write` | `log_actuals` only |
 | `norms:contribute` | `contribute_norm` / `list_contributions` only — grants no read, no approval |
 
@@ -91,12 +91,12 @@ curl -fsS "${H[@]}" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{
 curl -fsS "${H[@]}" -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_catalog_info","arguments":{}}}' "$BASE"
 ```
 
-## The 39 tools
+## The 51 tools
 
-**34 always present** — 26 read (`catalog:read`) + 8 compute (`estimate:run`) — plus 5
+**46 always present** — 37 read (`catalog:read`) + 9 compute (`estimate:run`) — plus 5
 store-bound tools (`log_actuals`, `get_calibration`, `list_actuals`, `contribute_norm`,
-`list_contributions`) that appear in `tools/list` **only where their store exists** (D1 on the
-deployed Worker, JSONL for stdio). No store ⇒ the tool is absent, not silently broken.
+`list_contributions`) that appear in `tools/list` **only where their store exists** (the
+deployed service's store, JSONL for stdio). No store ⇒ the tool is absent, not silently broken.
 
 ### Read (`catalog:read`)
 
@@ -113,13 +113,23 @@ deployed Worker, JSONL for stdio). No store ⇒ the tool is absent, not silently
 | `list_escalation_indices` | Index list by currency/location; paged; omits `applies_to` — `get_record` on the index for that |
 | `escalate_cost` | Move a Money figure between years through a **named** index (`index_id` required, never auto-picked); returns `index_status` + a seal |
 | `get_cost_baseline` | Stored rates re-expressed at one target year by walking indices — derived and labelled; no index ⇒ unchanged with a note |
+| `get_index_series` | Published index series with every printed value by month and the base the publisher prints |
+| `compare_index_periods` | Ratio of two printed values of one named series on one printed base, optionally applied to a value |
+| `get_price_series` | Published monthly material prices by state (CIDB N3C), one series per item and state |
+| `compare_price_periods` | Ratio of two printed monthly prices of one named price series, optionally applied to a value |
+| `get_work_crosswalk` | Work-item codes across JKR/JPS/TNB/JUBM ↔ NECA/Electrical Estimator/NAVFAC/USACE-style vocabularies |
+| `get_location_factors` | Location factors vs Kuala Lumpur, one per source basis (N3C wages/materials/plant) |
+| `list_procurement_methods` | Procurement methods (traditional, design-build, EPC, EPCM…) and the ICMS cost-group mapping |
 | `get_labour_rates` | Published gross **monthly** wages by occupation, in the source currency — no hours basis stored; hourly is the caller's explicit conversion |
 | `get_material_prices` | Prices per material unit (cement per bag, steel per tonne); **no quantity, no work item** — combine with consumption from your drawings |
-| `get_equipment_rates` | Machine class, **zero records** — honest empty answer + an acquisition plan; `list_equipment` gives the vocabulary, not rates |
+| `get_equipment_rates` | Published machinery/plant hire rates (CIDB N3C by state, JPS BUKOP by region), read from the sources — never invented; `list_equipment` gives the machine vocabulary |
 | `get_margins` | Margins class, **zero class records**, but returns `related_benchmarks` — the 7 published `BM-MARG-*` figures (contingency, supervision, maintenance, learning curve) with page citations. Use them via `get_benchmarks`; never invent a percentage |
 | `get_consumption_coefficients` | **27 sourced consumption facts** (`FACT-CONS-*`: kg/m³ cement/sand/aggregate, L/m² bitumen, kg/m² BRC, spacing→count/m); filter by `material`, paged; derived-from-spec values are low confidence. Honest `no_source` when a filter matches nothing |
 | `list_factors` | Productivity/place factor library; place tables carry state/district; `applicable_norms` warns when nobody accepts the factor (fails closed) |
 | `list_sources` / `get_benchmarks` / `recommend_sources` / `compare_sources` | Source registry; top-down benchmarks; precedence chain for a project profile; triangulation view for one norm |
+| `get_source_profile` / `get_source_matrix` | One source measured in full (arrays, counts, years, places, licence mix); the source × array × year × place coverage table |
+| `find_source_for` | Rank sources by measured records for a class/discipline/place/year/unit |
+| `select_norm` | Deterministically choose the best norm by policy (latest / closest_place / highest_confidence…) |
 | `list_trades` / `list_equipment` / `list_wbs_templates` | Crew trade, machine and WBS vocabularies with example norm ids |
 | `map_boq_to_wbs` | Line-level BOQ → WBS by exact/key synonym rules + unit agreement **after synonym normalisation** (`t`/`tonne`/`MT`, `m3`/`m³`/`cum`, `no`/`nos`/`each`, `lm`/`m`, `kgs`/`kg`); each mapped line reports `unit` and `unit_normalised`, every unmatched line a reason; `mapped + unmatched === lines.length` |
 | `verify_seal` | Recompute an estimate from its inputs and compare the seal — prove before you hand over |
@@ -133,6 +143,7 @@ deployed Worker, JSONL for stdio). No store ⇒ the tool is absent, not silently
 | `build_schedule_block` | Estimate activities, apply FS links, aggregate crew/equipment — use `peak_qty` (not flat `total_qty`) for site staffing |
 | `export_schedule` | `msp_xml` / `p6_xml`; durations are absolute hours per each norm's own `hours_per_day` (or shift basis). In `msp_xml`, Duration/Work is a valid `xsd:duration` in whole hours+minutes (`PT11H42M0S`) and `LinkLag` is **tenths of a minute** with LagFormat=days (a 2-day lag = `12000`); every task carries `ActualDuration`/`RemainingDuration`. A supplied `calendar` becomes a real MSPDI `<Calendars>` entry (working weekdays + times) and drives task `Start`/`Finish` dates. Calendar presets: `petrochemical_2_shift`, `malaysia_civil_construction`, or a custom rota |
 | `export_basis_of_estimate` | Markdown BoE — the reviewable, signable artifact; carries a `HUMAN REVIEW REQUIRED` marker when a restricted source is inside |
+| `estimate_project_cost` | Total capital project cost by ICMS group and procurement method from the caller's amounts |
 | `import_schedule` | Read a P6 XER / P6 XML / MSP XML file **back** and compare durations vs norms. The file's own calendar sets the hours→days basis unless you pass `hours_per_day` (XER `day_hr_cnt`, P6 `Calendar.HoursPerDay`, MSP `MinutesPerDay`), and the source is echoed. Quantities are never inferred — unmapped activities are returned in `unmatched` with a reason, never matched by name similarity |
 | `parse_schedule` | Parse a P6 XML/XER or MSP XML file into an **`atur.schedule/1`** network (links, summaries, only printed constraints/cost/actuals); reads the file's stated hours/day and working week (`weekend`), MSP `LinkLag` as tenths-of-a-minute; no holidays or ranges invented — atur owns CPM, risk, EVM and the planning calendar |
 
@@ -204,6 +215,7 @@ the returned page is capped.
 | `isError: true` naming a scope | same, from inside a tool (route cannot gate per tool) |
 | Empty search/filter page | usually a guessed vocabulary key — check `list_vocabularies` |
 | `503` on actuals write | no actuals store configured — fail closed, nothing was recorded |
+| `503` / Cloudflare error `1102` on any tool | the Worker ran out of memory (Cloudflare Workers allow 128 MiB per isolate). Since 2026-12-07 each call loads only the data its tool needs, so this should not happen: retry once, and if it repeats, report it with the tool name as a server bug — do not invent the answer |
 
 ## When the MCP layer is unavailable
 
@@ -234,6 +246,26 @@ let the owner mint a replacement in hilir Access; do not rotate credentials your
 ## Numbers you must not quote from memory
 
 Counts, versions and statuses change with every ingest. The figures in this skill's
-description were true at writing (catalog 0.36.0+f68996e2910c, 39 tools) — always read the
+description were true at writing (51 tools) — always read the
 current truth from `get_catalog_info` / `get_catalog_info.status_mix`, never from memory,
 and never assume an array is approved.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows below still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

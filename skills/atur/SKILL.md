@@ -1,6 +1,6 @@
 ---
 name: atur
-description: Use the hilir Atur MCP server (atur.hilir.app) — the project planner and schedule record for construction and oil & gas projects: run CPM (dates, float, critical path), DCMA 14-point health with out-of-sequence and float-erosion checks, three-point Monte Carlo risk (P50/P80), earned value with S-curve and cash flow, delay window analysis / time impact, a 3/6-week look-ahead, BOQ-vs-programme reconciliation, and the Malaysian working calendar and approval lead times — while storing projects, append-only revisions, signed baselines, weekly progress with work-package roll-up, delay events and an audit of every write. 5M Resources supplies the data (norms, rates, BOQ rules, P6/MSP parsing). Use when asked to build or check a schedule, baseline a programme, assess float or schedule health, run a risk analysis for a P80 date, report earned value, record weekly progress, analyse a delay or EOT, reconcile a bill of quantities against the programme, clear a throwaway test project, or answer what changed and who approved it — and to hand someone a Gantt chart or schedule report as a PDF (P6/MS Project style bar chart with logic links and predecessor/successor columns, or a report with health, earned value and risk).
+description: Use the hilir Atur MCP server (atur.hilir.app) — project planner and schedule record: CPM (dates, float, critical path), DCMA 14-point health, Monte Carlo risk (P50/P80), earned value/S-curve, delay/EOT analysis, look-ahead, BOQ reconciliation, Malaysian calendar, append-only revisions, signed baselines and progress. Use when asked to build or check a schedule, baseline a programme, assess float/health, run P80 risk, report earned value, record weekly progress, analyse a delay or EOT, reconcile a BOQ, clear a test project, or hand someone a Gantt/report PDF.
 ---
 
 # Atur MCP (planner + schedule record)
@@ -230,3 +230,23 @@ with the field named in `details.issues`).
 Norm catalogues, cost rates, BOQ→WBS rules and file parsing (5M Resources); contract forms and
 clause text (Hilir Kontrak); site constraints (mygis); resource levelling and crew histograms;
 correlated risk; weather simulation beyond explicit exclusion windows; legal advice.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows below still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

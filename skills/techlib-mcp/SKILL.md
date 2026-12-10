@@ -132,3 +132,36 @@ product_type="boiler")` → `get_product` on the model → quote each parameter 
 basis and its OEM `source_url` → `list_drawings(diagram_type="PFD", query=…)` for a citable
 diagram of the same duty, and `list_materials(material_category=…, query=…)` where the
 question is a material property rather than a machine.
+
+## All 32 tools (exact names)
+
+`compare_technologies`, `db_catalog`, `find_figures`, `get_document`, `get_drawing`,
+`get_equipment`, `get_glossary_term`, `get_material`, `get_product`, `get_project`,
+`get_register_entry`, `get_source`, `get_standard`, `get_technology`, `get_vendor`,
+`graph_neighbors`, `library_stats`, `list_by_tag`, `list_documents`, `list_drawings`,
+`list_equipment`, `list_gaps`, `list_glossary`, `list_materials`, `list_products`,
+`list_projects`, `list_standards`, `list_technology_register`, `list_vendors`, `search`,
+`sql_query`, `taxonomy`.
+
+When in doubt call `library_stats` or `taxonomy` first and trust `tools/list` over this
+list.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows below still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

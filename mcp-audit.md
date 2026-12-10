@@ -1,251 +1,98 @@
 # MCP audit — hilir-skills
 
-This is the document of record for MCP-server audits of the nine skills. Future
-audits update this file in place; do not add dated copies.
+Document of record for MCP-server audits of the skills in this repo. Future audits
+update this file in place; do not add dated copies.
 
-**Audited: 2026-11-26.**
+**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills).
 
 ## How this was checked
 
-- **Live calls** through this session's mounted MCP connections (the
-  dev-hilir-libraries plugin 0.4.4, which mounts the seven `*.hilir.app` servers,
-  plus the standalone conteng mount) — one cheap read tool per server.
-- **Code registries** grepped in each app repo (read-only).
-- **Canonical `SKILL.md`** counts and tool names vs the live toolsets.
-- **Mirror sync**: canonical vs `~/.agents/skills`, `~/.claude/skills`,
-  `~/.zcode/skills`, the plugin cache, **and each app repo's own copies**
-  (`<app>/.claude/skills`, `<app>/.github/skills`). Those last two were not
-  checked in the first pass and three of the four stale `dwsim-mcp` copies
-  were hiding there (2026-11-26).
-- **Unauthenticated production probes** of all nine endpoints.
+- **Live tool inventories** for the ten mounted servers (atur, cad, conteng, dwsim,
+  memori, mygis, ruang, techlib, thunderbolt, tlea) via this session's MCP catalog:
+  atur 27, cad 41, conteng 40, dwsim 70, memori 25, mygis 32, ruang 12, techlib 32,
+  thunderbolt 32, tlea 9.
+- **Code registries** for the three not mounted here: 5M Resources
+  `server/src/contracts.ts` (51 contracts: 37 read + 9 compute + 3 actuals +
+  2 contributions); Instrument `app/tools/` registry (12: 11 calculators +
+  `instrument_info`); NeqSim (Worker proxy to Equinor `neqsim-mcp-server` 3.30.0 —
+  71 native tools, enumerated live at call time via `getCapabilities`/`getSchema`).
+- **Skill text vs live names**: every live tool name must appear verbatim in its
+  `SKILL.md` (plain-text grep). Frontmatter: `name` == folder, exactly
+  `name`+`description`, description ≤ 1024 chars.
+- **Mirror sync**: canonical here vs each app repo's `skills/<name>/SKILL.md` (and
+  `.claude`/`.github` copies where they exist) — byte-identical (sha256) required.
+- No credentials were printed or stored.
 
-No credentials were printed or stored; there is no estate key in this shell, so
-no authenticated production `tools/list` — live counts come from the session's
-own mounted connections.
+## Result table (2026-12-10)
 
-## Result table
+| Skill | Server | Live tools | Skill before audit | Verdict after audit |
+|---|---|---|---|---|
+| `atur` | `atur.hilir.app/mcp` | 27 | 27, all named; description 1225 chars | ✅ trimmed description to 564 chars; all named |
+| `conteng` | `conteng.hilir.app/mcp` | 40 | claimed 25; "DOCX/XLSX/PPTX unsupported" | ❌→✅ rewritten: 40, producers (create/edit PDF, image, DOCX, XLSX, PPTX) and all families named |
+| `dwsim-mcp` | `dwsim.hilir.app/mcp` | 70 | 70, strongest skill; several names only implied by family shorthand | ✅ added exact 70-name index; body unchanged |
+| `hilir-cad` | `cad.hilir.app/mcp` | 41 | no count; "overlaps not detected" limit | ✅ 41 stated, exact index added, overlap-rejection limit corrected |
+| `hilir-thunderbolt` | `thunderbolt.hilir.app/mcp` | 32 | 32; `coordination_curves` unnamed | ✅ exact index added |
+| `mygis-mcp` | `mygis.hilir.app/mcp` | 32 | 32, all named; description 1343 chars | ✅ trimmed description to 602 chars |
+| `resources-mcp` | `resources.hilir.app/mcp` | 51 | claimed 39 (26+8+5); app copies at 32-ish older text | ❌→✅ rewritten to 51 (37 read + 9 compute + 5 store-bound); new series/crosswalk/source tools named; worker-1102 row merged from the app copy |
+| `techlib-mcp` | `techlib-api.hilir.app/mcp` | 32 | 32 | ✅ exact index added |
+| `tlea-mcp` | `tlea-api.hilir.app/mcp` | 9 | 9 | ✅ exact index added |
+| `hilir-instrument` | `instrument.hilir.app/mcp` | 12 | **no skill existed** | ✅ new skill from repo registry + README tool table |
+| `hilir-memori` | `memori.hilir.app/mcp` | 25 | **no skill existed** | ✅ new skill (profiles /mcp 25, /mcp/general 20, /mcp/readonly 12) |
+| `hilir-ruang` | `ruang.hilir.app/mcp` | 12 | **no skill existed** | ✅ new skill (space-code flow, 72 h retention) |
+| `hilir-neqsim` | `neqsim.hilir.app/mcp` | 71 (native) | **no skill existed** | ✅ new skill: discovery-first (`getCapabilities`/`getSchema`/`getExample`/`searchComponents`), key native names exact, remainder enumerated live |
 
-| Skill | Server | Connected this session | Live evidence | Live tools | Code registry | Canonical skill | Verdict |
-|---|---|---|---|---|---|---|---|
-| `atur` | `atur.hilir.app/mcp` | yes | `get_capabilities` → 27 tools + scopes | **27** | 27 (`src/tools.ts`) | 27 stated; 27 named (the table listed 26 — `audit_log` was missing; fixed 2026-11-26) | ✅ in sync |
-| `conteng` | `conteng.hilir.app/mcp` | yes | `conteng_files` → 3 stored files | **31** | 32 (`app/tools/__init__.py`, incl. `conteng_grid`) | “25 tools”; 24 named; says DOCX/XLSX/PPTX unsupported | ❌ stale both directions |
-| `dwsim-mcp` | `dwsim.hilir.app/mcp` | yes | `dwsim_unitop_list_types` → 45 types | **70** | 70 (`dwsim-fork`) | 70 (58 upstream + 12 HILIR) | ✅ in sync |
-| `hilir-cad` | `cad.hilir.app/mcp` | yes | `drawing_list` → 7 drawings | **34** | `TOOL_COUNT = 34` (test-enforced) | 34 | ✅ in sync |
-| `hilir-thunderbolt` | `thunderbolt.hilir.app/mcp` | yes | `get_capabilities` → engine 0.2.3 | **32** | 27 engine + 5 project | 32 (27 + 5) | ✅ in sync |
-| `mygis-mcp` | `mygis.hilir.app/mcp` | yes | `layers_list` → 27 layers; `service_status` | **32** | 32 (`src/tools/*.ts`) | 32 | ✅ in sync |
-| `techlib-mcp` | `techlib-api.hilir.app/mcp` | yes | `library_stats` → 2369 sources … | **32** | 32 (`agent/server.py`) | 32, all named (fixed 2026-11-26) | ✅ in sync |
-| `tlea-mcp` | `tlea-api.hilir.app/mcp` | yes | `stats` → last_load 2026-11-25 | **9** | 9 (`api/mcp.py`) | 9 | ✅ in sync |
-| `resources-mcp` | `resources.hilir.app/mcp` | **no** — configured in the plugin `.mcp.json` but not mounted | unauth probe → 401 (alive, gated) | — | 39 (`server/src/tools.ts` `TOOL_MAP`) | 39 | ⚠️ endpoint up; code = doc; session mount failed |
+**Totals:** 454 tools across the 13 in-scope servers
+(27+40+70+41+32+32+51+32+9+12+25+12+71). The ten live-mounted servers sum to 320;
+the other three (51 + 12 + 71 = 134) are code/native-verified. The per-skill rows
+above are the record.
+Excluded by design (no skill, no audit row): `hilir-landing`, `hilir-access`,
+`woodmac-mcp` (Market Intel).
 
-**Production endpoints:** all nine alive. Open `/healthz` on cad
-(`{"status":"ok","tools":34,"auth":true}`) and thunderbolt (`0.2.0-p1`);
-auth-gated `/healthz` (401) on conteng, techlib-api, tlea-api; no `/healthz`
-route on atur/dwsim/mygis/resources but `/mcp` answers 401 — alive and gated.
-No `sk-` keys exist anywhere (docs and environment both confirm).
+## Findings (2026-12-10)
 
-**Totals:** 267 tools exposed across the session's 8 live connections
-(27+31+70+34+32+32+32+9). Across all nine servers (resources at its registry
-count of 39) the estate serves **306** tools today (267 + 39); the plugin
-README's table still says 258 (verified 2026-11-23). *Corrected 2026-11-26 —
-the first draft printed 275, which its own two figures do not produce.*
+1. **Conteng had grown 25 → 40 and its skill actively misled**: it told agents
+   DOCX/XLSX/PPTX were unsupported while `conteng_create_docx/xlsx/pptx`,
+   `conteng_create_pdf/image`, `conteng_edit_pdf/image`, `conteng_ocr`,
+   `conteng_vector_code`, `conteng_extract_tables/images`, `conteng_merge_files`,
+   `conteng_diff`, `conteng_transfer_url`, `conteng_put_file_chunk` and
+   `conteng_remove_annotation` are all live. Rewritten.
+2. **Resources had grown 39 → 51** (37 read + 9 compute + 5 store-bound in
+   `contracts.ts`, group/scope per tool). The app-repo copies in `5m-resources`
+   (`.claude`/`.github`) were older still (32-always-present text) yet carried one
+   row the canonical lacked (Worker error 1102). Rewritten and merged; all three
+   surfaces now byte-identical.
+3. **Four apps had no skill anywhere**: Instrument, Memori, Ruang, NeqSim. New
+   skills written from each repo's registry/README (Instrument, NeqSim) and the
+   live catalog (Memori 25, Ruang 12).
+4. **Description-length spec**: atur (1225) and mygis-mcp (1343) exceeded the
+   Agent Skills 1024-char `description` limit — trimmed (564 / 602) keeping the
+   trigger phrases. All 13 now pass `name`==folder + ≤1024.
+5. **CAD overlap behaviour changed**: the old skill said overlaps are "not
+   detected"; the live server rejects overlapping equipment/valve/instrument
+   outlines at write time (boundary kinds exempt). Limit corrected.
+6. **Mirrors were the recurring failure mode** (see 2026-11-26 findings): only
+   techlib, atur, resources and dwsim had any app-local copy, and resources' had
+   drifted. Every in-scope app repo now carries `skills/<name>/SKILL.md`
+   (byte-identical) plus a `skills/README.md` pointing back here; dwsim/resources/
+   techlib `.claude`/`.github` copies re-synced too.
+7. **hilir-memori is not a git repository locally** (no `.git`, no remote): its
+   `skills/` folder is written and byte-identical, but there is nothing to commit
+   or push until the repo is initialised/pushed from wherever it is hosted.
+   Flagged, not improvised.
+8. **NeqSim cannot be name-audited like the others**: it is a transparent proxy to
+   Equinor's server. The skill therefore hardcodes only the discovery/validation
+   and key study names taken from the Worker's own `llms.txt` in
+   `hilir-neqsim/src/index.ts`, and instructs agents to enumerate the rest live.
+9. **Cross-client use**: every skill now ends with the same "Using this skill in
+   any client" section (native Agent Skills hosts, Copilot Studio custom
+   connector + Instructions, ChatGPT/Gemini/Mistral/DeepSeek/Z.ai via connector
+   settings or pasted instructions, credentials only in client config). The
+   previous README's install table covered only Claude/Copilot/ZCode.
 
-## Findings
+## Standing rules confirmed
 
-1. **Eight of nine servers verified live end-to-end.** Every mounted server
-   answered a real read call with current data — not just a health probe. The
-   one gap is resources (below).
-
-2. **`hilir-resources` is configured but did not connect in this session.** The
-   plugin `.mcp.json` lists
-   `hilir-resources → https://resources.hilir.app/mcp` alongside the seven that
-   mounted, yet no resources tools are exposed. The endpoint itself is alive
-   (401 unauth), and the atur `get_capabilities` companion block records it
-   “live and verified (2026-11-23)”, catalog 0.36.0. Likely cause: the
-   session's token lacks the resources scopes, or the mount was rejected at
-   startup — check the ZCode MCP connection error for this server.
-
-3. **The canonical conteng skill contradicts the live server in both
-   directions** — the biggest documentation gap:
-   - claims **“25 tools”**; the live server exposes **31**, the code registry
-     has **32**;
-   - claims **“DOCX/XLSX/PPTX are unsupported (phase 2)”** — but
-     `conteng_create_docx`, `conteng_create_xlsx`, `conteng_create_pptx` (plus
-     `conteng_create_pdf`, `conteng_create_image`, `conteng_edit_pdf`,
-     `conteng_edit_image`, `conteng_remove_annotation`) are all live. An agent
-     following the skill would refuse Word/Excel/PowerPoint deliverables the
-     server can actually produce;
-   - documents `conteng_grid` as an available tool, but the session's server
-     does not expose it — the code tip has it (commit 768009e, “32 tools”,
-     2026-11-24; `_guard` is only error normalisation, not an auth gate), so
-     the deployed image is one tool behind the code tip.
-   - Both installed mirrors (`~/.agents/skills`, `~/.zcode/skills`) share the
-     same omissions, so every surface currently mis-states this server.
-
-4. **The canonical techlib skill is stale by six tools.** Verified correct at
-   26 tools on 2026-11-23; the server has since grown to 32. Undocumented in
-   the skill: `get_product`/`list_products` (458 product rows live),
-   `get_material`/`list_materials` (249), `get_drawing`/`list_drawings` (345),
-   `list_by_tag`. No phantom tools — everything the skill names exists.
-   **CLOSED 2026-11-26** — checked the claim against the live server first:
-   the session's mount exposes 32 tools, `agent/server.py` registers 32 and
-   `docs/MCP.md` already said 32, so the drift was only in the skill (it said
-   26 and named none of the four families). Canonical
-   `skills/techlib-mcp/SKILL.md` rewritten: count and holdings to 32 with
-   products, drawings and materials named; description rewritten inside the
-   1024-char limit with frontmatter still exactly `name` + `description`; four
-   route rows added (model lines → `get_product`, PFD/P&ID → `get_drawing`,
-   material properties → `get_material`, source inventory → `list_by_tag`);
-   and the rules that make those records usable (a product parameter needs its
-   printed basis **and** its `source_url`; two-variant values stay separate
-   specs; a drawing is a citation, not a copy). Verified every one of the 32
-   live names now appears in the skill by grep, and exercised the four new
-   families live — `list_products(query="burner")` 18 rows with `url` +
-   `source_urls`, `list_materials(query="anode")` 7,
-   `list_drawings(query="amine")` 4, `list_drawings(diagram_type="flowsheet")`
-   exactly the 2 rows `SELECT diagram_type, count(*) FROM og.drawing` reports
-   for that type (the whole vocabulary matches the data: 15 P&ID / 44 PFD /
-   253 schematic / 31 block-diagram / 2 flowsheet), `list_by_tag(code="CCS")`
-   the CCS inventory. One datum for finding 11: of the 32 techlib names only
-   `list_technology_register` (24 chars) arrives aliased here, as
-   `list_technol_1c76011d`; the other 31 are verbatim.
-
-5. **Five mirrors are stale; canonical is newer in every case** — re-sync
-   `~/.agents/skills` (and `~/.zcode/skills` for conteng) from this repo:
-   - `dwsim-mcp`: mirror says 69 (58 + 11) and is missing
-     `dwsim_flowsheet_stream_table`; canonical/live = 70 (58 + 12).
-     **CLOSED 2026-11-26** — but four copies were stale, not one: `~/.agents`,
-     `~/.claude`, and both app-local mirrors `hilir-dwsim/.claude/skills` and
-     `hilir-dwsim/.github/skills` all still carried the pre-v8 text (69 tools,
-     no stream-table row, and the retired `Authorization: Bearer sk-…`
-     wording at three sites). Re-verified before syncing — live
-     `dwsim_unitop_list_types` → 45 types, the live mount exposes
-     `dwsim_flowsheet_stream_table`, and the fork registry at HEAD `2879294`
-     greps 70 dispatch names, so live = code = canonical = 70. All four
-     re-copied from canonical, checksum-identical (`e54372d7e6a419f4…`); the
-     two app copies committed and pushed in `hilir-dwsim` as `69facc1`;
-   - `mygis-mcp`: mirror says 35 POI category presets; canonical/live = 44;
-   - `resources-mcp`: mirror's tool table says 32 always-present
-     (25 read + 7 compute); canonical = 34 (26 read + 8 compute) + 5
-     store-bound = 39, matching the code registry;
-   - `techlib-mcp`: mirror is missing the “one document per source url”
-     paragraph. **CLOSED 2026-11-26** — three surfaces re-synced from canonical
-     and one checksum across all of them: the app mirror
-     `hilir-tech-library/skills/techlib-mcp/SKILL.md` (with its `.claude` and
-     `.github` symlinks, which follow it) and `~/.agents/skills/techlib-mcp/`;
-   - `conteng`: canonical recently added the count claim and a “find a handle
-     you lost” paragraph the mirrors lack.
-
-   **In sync:** `atur`, `hilir-cad`, `tlea-mcp` (in `~/.agents/skills`) and the
-   plugin-cache `hilir-thunderbolt` copy (matches canonical exactly).
-   `hilir-thunderbolt` has no `~/.agents`/`~/.zcode` mirror at all — the
-   plugin cache copy is its only installed form.
-
-6. **mygis upstream health at audit time** (`service_status`, 2026-11-26
-   08:55 UTC): **Overpass is entirely down** — all three mirrors timed out, so
-   `poi_search`, `whats_here`, `features_in_area` and live `road_access`
-   queries fail right now (`road_access` falls back to the
-   `osm-roads-malaysia` snapshot; POI queries have no snapshot equivalent).
-   FMRS state services answer for 4/12 states (Johor, Perlis, Selangor,
-   Terengganu); the national HSK overlay is token-gated; OSRM, PLANMalaysia
-   gisdev, JUPEM UPI and JPPH MyGOS all answer.
-
-7. **The plugin README's tool table is stale** (the ZCode Plugin repo —
-   noted here, not edited from this repo): its counts date to 2026-11-23
-   (techlib 26, resources 37, dwsim 69, cad 30, thunderbolt 31, atur 24 =
-   “258 across the eight”), against 275 today. The README itself warns that
-   counts drift and to re-check with each server's own discovery output.
-
-8. **Thunderbolt version split observed:** the session's engine reports 0.2.3
-   while the production app `/healthz` reports `0.2.0-p1` (the Worker serving
-   the UI and the five project tools, with the engine at
-   `thunderbolt-origin.hilir.app`). Two components version separately — not
-   necessarily a fault, but worth a look at release hygiene.
-
-9. **TLEA's translation layer is effectively empty:** 0 documents translated,
-   2 untranslated (stats; catalogue freshly loaded 2026-11-25 23:22 UTC). The
-   termbase and hybrid search work; translated full text does not exist yet.
-
-10. **`atur`'s tool table was one row short.** The skill states its count
-    (`## Tools (27)`) and both the live `get_capabilities` and `src/tools.ts`
-    expose 27, but the table named only 26 — `audit_log` (read; the write
-    history) appeared only in the honesty rules prose. **Fixed 2026-11-26:** the
-    row is added, both installed mirrors re-copied, and a name-by-name diff
-    against the registry now shows 27 of 27 named with no phantom names. (A
-    naive `name: "…"` grep over `src/tools.ts` picks up a data literal
-    `"anchor"` inside `delay_event_add` — it is not a 28th tool.) The CAD test
-    suite enforces `TOOL_COUNT`/registration lockstep — the pattern the other
-    repos could copy.
-
-11. **Long tool names arrive aliased in this client** (noted while closing the
-    dwsim finding, 2026-11-26). In the ZCode session every `dwsim_*` name over
-    24 characters is exposed truncated plus an 8-hex disambiguator — the 70-tool
-    surface splits cleanly: 49 names of ≤24 chars arrive verbatim
-    (`dwsim_unitop_list_types`, `dwsim_flowsheet_balance`) and the 21 longer
-    ones arrive as e.g. `dwsim_flowshee_051061f9` for
-    `dwsim_flowsheet_stream_table`, `dwsim_thermo_a_bb418614` for
-    `dwsim_thermo_add_compounds`. The plugin's `.mcp.json` declares no renaming,
-    so this is the client's own normalisation, not a server or plugin defect;
-    canonical `SKILL.md` names stay correct for Claude/Copilot. Consequence for
-    an agent: in a plugin-mounted ZCode session, resolve these tools by
-    description/id rather than by the literal name the skill prints — calling
-    the literal name does not resolve. Verified by calling the aliased
-    `stream_table` (create flowsheet → add Water → add FEED → one call returns
-    the material row with `calculated:false` and `null` for every unflashed
-    phase value, never `NaN`).
-
-## Live evidence collected (2026-11-26)
-
-- **atur** `get_capabilities`: 27 tools (including the read-scoped `audit_log`),
-  scopes `atur:read`/`atur:write`; `audit_log` answered with 3 writes
-  (`project_purge` ×2, `project_create`, 2026-11-24) — project_id, actor, tool,
-  action and timestamp per row;
-  Gantt + report PDFs served under the caller's sign-in; 5M Resources recorded
-  as companion, catalog 0.36.0, “live and verified (2026-11-23)”.
-- **conteng** `conteng_files`: 3 stored files (annotated `plan.pdf`, 18 and
-  23 Nov) — the annotation store is warm from earlier sessions.
-- **dwsim** `dwsim_unitop_list_types`: 45 unit-op types including
-  `PIDController`; the 70-tool surface matches the fork grep exactly.
-- **cad** `drawing_list`: 7 drawings (5 PFD, 1 SLD, 1 GA). Production
-  `/healthz` advertises `tools: 34`.
-- **thunderbolt** `get_capabilities`: IEC 60909-0:2016 short circuit,
-  IEEE 1584-2018 arc flash, IEC 60255-151 coordination, N-1, D1 project
-  storage; honest `not_implemented` list (no DXF, no fuse curves, no N-2).
-- **mygis** `layers_list`: 27 self-hosted snapshot layers (flood-risk, slope,
-  Melaka zoning/NDCDB lots, OSM roads, BCER/AER/USGS/GEM/StatCan/AAFC …),
-  each with licence and extraction date; `service_status` as in finding 6.
-- **techlib** `library_stats`: 2369 sources, 253 documents, 13 192 chunks,
-  19 729 vectors, 402 technologies, 1342 vendors, 505 equipment classes,
-  417 register entries, 1116 projects, 458 products, 345 drawings,
-  249 materials.
-- **tlea** `stats`: 547 sources, 162 documents, 277 technologies, 51 patents,
-  289 vendors, 405 equipment, 170 projects, 169 standards, 9 restricted
-  sources; last load 2026-11-25 23:22 UTC.
-
-## Recommended actions
-
-1. **Rewrite `skills/conteng/SKILL.md` against the live 31-tool surface**:
-   document the five producers (`create_pdf`, `create_image`, `create_docx`,
-   `create_pptx`, `create_xlsx`) plus `edit_pdf`, `edit_image` and
-   `remove_annotation`; drop the “unsupported (phase 2)” line; mark
-   `conteng_grid` as not-yet-deployed (or deploy the 32-tool image, then
-   document it as live).
-2. **Rewrite `skills/techlib-mcp/SKILL.md` for the 32-tool surface**
-   (products, materials, drawings, `list_by_tag`). **Done 2026-11-26** — see
-   finding 4 for what was written and what was exercised live; the app mirror
-   and the `~/.agents` install were re-synced in the same pass.
-3. **Re-sync the stale mirrors** from this repo (conteng → `~/.agents` +
-   `~/.zcode`; mygis-mcp, resources-mcp → `~/.agents`).
-   `techlib-mcp` is **done** (2026-11-26): three surfaces (the
-   `hilir-tech-library` app mirror plus its two symlinks, and `~/.agents`), one
-   checksum. `dwsim-mcp` is **done** (2026-11-26): four surfaces, `~/.agents` +
-   `~/.claude` + the two `hilir-dwsim` app mirrors — count mirror surfaces,
-   not one directory: the app repos carry their own copies and this audit's
-   first pass missed three of the four.
-4. **Investigate the `hilir-resources` mount failure** — token scopes vs
-   server auth.
-5. **Update the plugin README tool table** in the ZCode Plugin repo (edited
-   there, not from this repo).
-6. **mygis**: the Overpass outage is transient — retry before assuming data
-   loss; only `road_access` has a snapshot fallback.
-7. **Give every server an unauthenticated `/healthz` advertising its tool
-   count** (cad already does) — it reduces this audit to one curl per server.
+- `tools/list` (or the server's discovery tool) beats any number in a skill.
+- Long tool names may arrive aliased in some clients (2026-11-26 finding 11
+  stands: resolve by description where a client truncates); canonical names here
+  stay exact for clients that show them verbatim.
+- Counts drift; re-audit on the triggers in the README contributor rules.
