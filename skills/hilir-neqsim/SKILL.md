@@ -1,17 +1,27 @@
 ---
 name: hilir-neqsim
-description: Run upstream/midstream oil & gas thermodynamics and process simulation through the HILIR NeqSim MCP server (neqsim.hilir.app, Equinor NeqSim 3.30.0, 71 tools) — TP/UV flashes and phase envelopes, property tables, PVT and hydrate/flow-assurance studies, batch and steady-state/dynamic process simulation, pipelines, API 521 relief and blowdown, flare networks, equipment sizing, HAZOP scenarios and water hammer. Use whenever the user asks to flash a mixture, get a phase envelope or PVT curve, check hydrate risk, simulate a process or pipeline, size relief/blowdown or flare systems, or run a NeqSim study — and route plant-wide steady-state flowsheets needing a full unit-op flowsheet to DWSIM instead.
+description: Run upstream/midstream oil & gas thermodynamics and process simulation through the HILIR NeqSim MCP server (neqsim.hilir.app, Equinor NeqSim 3.30.0, 71 tools) — TP/PH/PS flashes and phase envelopes, property tables, PVT and hydrate/flow-assurance studies, batch and steady-state/dynamic process simulation, pipelines, API 521 relief and blowdown, flare networks, equipment sizing, HAZOP/LOPA/SIL screening and water hammer. Use whenever the user asks to flash a mixture, get a phase envelope or PVT curve, check hydrate risk, simulate a process or pipeline, size relief/blowdown or flare systems, or run a NeqSim study — and route plant-wide steady-state flowsheets needing a full unit-op flowsheet to DWSIM instead.
 ---
 
 # HILIR NeqSim — upstream thermodynamics & process simulation over MCP
 
 `neqsim.hilir.app` is a gated proxy to Equinor's **NeqSim MCP server 3.30.0** (71 tools,
-exposed natively — this Worker adds auth, it does not rewrite the tool surface). NeqSim
-is a thermodynamics/process engine for upstream and midstream oil & gas: flashes, phase
-envelopes, PVT, hydrate and flow assurance, dynamic blowdown to API 521, relief and
-flare networks. The engine's own discovery tools are authoritative: **call
-`getCapabilities`, `getSchema` and `getExample` before any study tool, and trust
-`tools/list` + their schemas over this file** — do not guess a parameter name.
+exposed natively — this Worker adds auth and an agent-guidance layer, it does not change
+tool names, schemas or results). NeqSim is a thermodynamics/process engine for upstream
+and midstream oil & gas: flashes, phase envelopes, PVT, hydrate and flow assurance,
+dynamic blowdown to API 521, relief and flare networks. The engine's own discovery tools
+are authoritative: **call `getCapabilities`, `getSchema` and `getExample` before any
+study tool, and trust `tools/list` + their schemas over this file** — do not guess a
+parameter name.
+
+The gateway writes the operating manual into the MCP `initialize` response
+(`instructions`), and **prefixes** every `tools/list` description with a `[HILIR]`
+note — purpose, when to use it, and the rule that prevents the common mistake —
+ahead of the engine's own text, so a client that clamps or summarises long
+descriptions still keeps it. High-traffic tools also carry a worked `Example:`
+with the exact argument shape. Read those before choosing a tool; this file is
+the shorter overview. A client keeps the catalogue it fetched at connect, so
+reconnect after a server update.
 
 ## Connect
 
@@ -41,21 +51,73 @@ a 403 = valid credential without `neqsim:run` — ask the human to fix the grant
    schema defaulted to or you chose, component slate with mole fractions, and every
    input assumption. A flash without its mixture and model is not reproducible.
 
+## Argument shapes that fail (measured, not guessed)
+
+Two shapes cause most failed calls. Both were reproduced against the live server:
+
+- **A composition is always a JSON *string*, never an object.** Even the "typed field"
+  tools (`runFlash`, `runBatch`, `getPropertyTable`, `getPhaseEnvelope`) require
+  `components` as text: passing `{"methane":0.9}` fails with `components: Expected string`.
+  Send `JSON.stringify(...)`, i.e. the string `'{"methane":0.9,"ethane":0.1}'`.
+- **Every `*Json` argument is a string of JSON, one level deep.** `reliefJson`,
+  `pvtJson`, `processJson`, `standardJson`, `flowAssuranceJson` take a serialized
+  object — but the composition *inside* it stays a nested JSON object. Do not
+  stringify twice, and do not pass a nested object where the schema says string.
+
+Also fixed by the schema, not by prose: temperatures need `temperatureUnit`, pressures
+need `pressureUnit`, and `bara` is absolute while `barg` is gauge. Mole fractions must
+sum to 1.0.
+
+## A worked call (verified against the live server)
+
+```jsonc
+// runFlash — components is a STRING, everything else is typed
+{
+  "components": "{\"methane\":0.9,\"ethane\":0.1}",
+  "temperature": 25, "temperatureUnit": "C",
+  "pressure": 50,    "pressureUnit": "bara",
+  "eos": "SRK", "flashType": "TP"
+}
+```
+
+That returns one gas phase with density ≈ 39.2 kg/m³ and Z ≈ 0.900 at 25 °C, 50 bara
+(molar mass 17.45 g/mol); `validateResults` on the output then answers
+`PASS — No issues found.` with `engineeringReviewRequired: true`. Quote those numbers
+only with the composition, the EOS and the units beside them.
+
+For a flowsheet, do not author JSON from memory: `getExample` with
+`category="process"`, `name="simple-separation"`, then pass that JSON as the
+`processJson` **string**.
+
 ## Tool families (exact key names — 71 total, `tools/list` is live truth)
 
 - **Discovery & validation:** `getCapabilities`, `getSchema`, `getExample`,
-  `validateInput`, `validateResults`, `calculateStandard`, `searchComponents`
+  `searchComponents`, `validateInput`, `validateResults`, `getBenchmarkTrust`,
+  `queryDataCatalog`, `inspectApi`, `checkToolAccess`, `getProgress`
 - **Thermodynamics & phase behaviour:** `runFlash`, `getPhaseEnvelope`,
-  `getPropertyTable`, `runBatch`
-- **PVT, hydrate & flow assurance:** `runPVT`, `runFlowAssurance`
-- **Process & safety simulation:** `runProcess`, `runDynamic`, `runPipeline`,
-  `runRelief`, `runFlareNetwork`, `sizeEquipment`, `runHAZOP`, `runHazopScenario`,
-  `runWaterHammer`
+  `getPropertyTable`, `runBatch`, `crossValidateModels`
+- **PVT, hydrate & flow assurance:** `runPVT`, `runFlowAssurance`, `runChemistry`
+- **Process & pipelines:** `runProcess`, `runDynamic`, `runPipeline`, `runProcessLoop`,
+  `sizeEquipment`, `designUtilities`, `manageModel`, `manageSession`, `manageState`,
+  `saveSimulationState`, `compareSimulationStates`, `listSimulationUnits`,
+  `listUnitVariables`, `getSimulationVariable`, `setSimulationVariable`,
+  `getAdjustableParameters`, `diagnoseAutomation`
+- **Studies & sweeps:** `runParametricStudy`, `streamSimulation`, `compareProcesses`
+- **Safety & integrity:** `runRelief`, `runFlareNetwork`, `runWaterHammer`, `runHAZOP`,
+  `runHazopScenario`, `runLOPA`, `runSIL`, `runRiskMatrix`, `runBarrierRegister`,
+  `runSafetySystemPerformance`, `runRootCauseAnalysis`, `runMaterialsReview`,
+  `runNorsokS001Clause10Review`, `runOpenDrainReview`, `runOperationalStudy`
+- **Domain:** `runReservoir`, `runFieldEconomics`, `runBioprocess`, `calculateStandard`
+- **Reporting & orchestration:** `generateReport`, `generateVisualization`,
+  `composeWorkflow`, `composeMultiServerWorkflow`, `bridgeTaskWorkflow`,
+  `runAgenticEngineering`, `runCapability`, `runPlugin`, `solveTask`
+- **Administration:** `manageIndustrialProfile`, `manageSecurity`,
+  `manageValidationProfile`, `getAutomationLearningReport`
 
-The remaining tools (compressor/anti-surge sizing, blowdown, utilities and further
-study variants) are exposed natively — enumerate them with `tools/list` /
-`getCapabilities` in-session and call them by the exact names returned. Never invent a
-tool name from this list's families.
+Call them by the exact names `tools/list` returns. `composeMultiServerWorkflow` plans
+estate hand-offs as metadata only — it never calls another server and rejects
+credentials; `solveTask` is an experimental router and fails closed in governed
+profiles.
 
 ## Rules that bite
 
@@ -65,9 +127,27 @@ tool name from this list's families.
   and mixing rules in the schema — echo what was used (discover via `getSchema`).
 - **Dynamic studies (blowdown, water hammer, `runDynamic`) need their transient
   inputs complete** — validate first; a steady-state answer is not a blowdown answer.
+- **Input problems return diagnostics, not exceptions.** Read what `validateInput`
+  or the tool reported, change the input, validate again — never re-send an unchanged
+  failing request.
 - **API 521 relief/flare results are screening numbers** from the stated inputs —
   present them with relieving cases, accumulation/backpressure assumptions, and the
   caveat that final relief design needs the site's code calculation and vendor data.
+  The same label applies to LOPA, SIL, risk-matrix, HAZOP, water-hammer, flare
+  radiation and barrier outputs: screening, never an issued design.
+- **The gateway is stateful on your behalf.** It keeps one upstream session per
+  credential and replays once if that session goes stale, so a stateless one-shot call
+  still works. You do not need to manage `mcp-session-id` yourself.
+
+## Discovery beyond tools
+
+- `resources/list` exposes `neqsim://` catalogues: components, models, standards, data
+  tables, example catalog, schema catalog.
+- `prompts/list` exposes guided workflows (`design_gas_processing`,
+  `dynamic_simulation`, `co2_ccs_chain`, `biorefinery_analysis`, …). Read the matching
+  prompt before a long study.
+- `getBenchmarkTrust` gives VALIDATED / TESTED / EXPERIMENTAL status and reference cases
+  for a tool — quote that status next to any number that informs a decision.
 
 ## Limits — state these honestly
 
@@ -86,11 +166,16 @@ This file is a portable Agent Skill (`name` + `description` frontmatter only) �
 file works unchanged wherever a client can read it. Skill support differs: use whichever
 row matches your client, and never rewrite the file to fit the client.
 
-- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
-  natively (folder name = `name`; the `description` decides when it loads).
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode, OpenCode**: reads
+  `SKILL.md` natively (folder name = `name`; the `description` decides when it loads).
+  In OpenCode, enable MCP servers in `opencode.jsonc` under `mcp.servers`; the neqsim
+  entry is Streamable HTTP with the credential in the `Authorization` header.
 - **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
-  HTTP, credential in the connector's auth header), and paste this skill's body into the
-  agent's **Instructions** (or a Topic) as operating guidance.
+  HTTP, credential in the connector's auth header). Copilot Studio does not state that it
+  reads `initialize.instructions`, and makers cannot edit MCP tool descriptions, so paste
+  the agent block from `docs/COPILOT-AGENT.md` (full or short) into the agent's
+  **Instructions** and keep the enabled tool set small — that file also has the server
+  name/description to enter and test prompts.
 - **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
   URL and credential in the client's MCP/connector settings where supported, and paste
   this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
