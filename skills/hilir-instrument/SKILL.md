@@ -12,6 +12,12 @@ feeds three faces over the same tools: the web UI (`/`), REST (`/api/*`), and MC
 work with no session). Every tool is self-describing: trust the tool description and
 `instrument_info` over memory, and trust `tools/list` over this file.
 
+`initialize` returns a full operating guide — workflow, unit and pressure-datum
+conventions, screening defaults, cross-service chains and honest limits — so read it
+once instead of reconstructing usage from this file. Every `tools/list` entry carries
+`annotations` (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`,
+`openWorldHint: false`): a host may cache, repeat or auto-approve calls.
+
 ## Connect
 
 ```
@@ -42,6 +48,32 @@ Discovery (anonymous): `/.well-known/oauth-protected-resource` (RFC 9728). Healt
    inputs you supplied, and any check the tool flagged (choked/cavitating flow,
    inlet-pressure-drop, wake-frequency resonance, loop voltage margin, SIL route).
    A flagged check is part of the answer, not a footnote to drop.
+
+## Reading a result
+
+Every calculator returns the same envelope plus its own numbers, so quote `standard`,
+`headline`, `status` and every `warnings[]` entry with the answer — never a headline
+alone, and never a status you inferred yourself.
+
+| Field | Meaning |
+|---|---|
+| `standard` | Code and edition applied (e.g. `IEC 60534-2-1`, `API 520 Part I / API 526`, `ISO 5167`) |
+| `headline` | One-line answer, safe to quote |
+| `status` | `normal` \| `warning` \| `fail` — `warning` is a marginal check, `fail` is a failed one |
+| `warnings[]` | The checks behind that status, in words; advisory notes live here too |
+| `formula` | The equation the number came from |
+
+Tool-specific answers worth naming: `control_valve_size` returns `cases[]` (one per
+case) plus `governing_case`; `psv_size` returns `api526_orifice` and both mm²/in²
+areas; `orifice_size` returns `beta`, `discharge_coefficient_c` and permanent loss;
+`thermowell_check` returns `overall_pass` and `checks`; `loop_power_check` returns
+`overall_pass`, `voltage_margin_v` and `max_one_way_cable_m`; `sil_verify` returns
+`pfd_avg`, `rrf`, `achieved_sil`, `arch_max_sil` and `target_met`; `gas_dispersion`
+returns `geojson`, `peak_concentration_ppm` and `max_downwind_distance_m`;
+`cem_audit` returns Markdown/CSV matrices, FAT rows and IEC 61131-3 structured text.
+
+A `status: fail` is a successful call whose answer is that the check fails — do not
+retry for a different verdict, and do not soften it to a pass.
 
 ## The 12 tools
 
@@ -75,16 +107,35 @@ All 12 names above are the server's `tools/list` as of writing; trust `tools/lis
   the SIL band — report it as the finding; never round it away.
 - **Tuning rules are alternatives, not truth.** Name which rule (`simc`, `lambda`,
   `ziegler_nichols`, `cohen_coon`) and form (ISA vs parallel) a PID answer used.
+- **`cases[]` inherit the top level and override it per entry.** `control_valve_size`
+  does not require `p1_bar_a`/`p2_bar_a` at the top level — each case may carry its own
+  pressures and flow, and anything left out falls back to the top-level value. Send
+  min/normal/max as one call and quote `governing_case`. `sil_verify`'s `subsystems[]`
+  works the same way (sensor / logic / final element).
+- **Defaults are screening values, not project data.** Water 998 kg/m³ and 1 cP, air
+  MW 28.97 / k 1.4 / Z 1.0, PSV 10 % overpressure with Kd 0.975 (gas/steam) or 0.65
+  (liquid), 24 V / 12 V minimum / 250 Ω / 21.5 mA loop, 18.1 Ω/km cable (1.0 mm² Cu),
+  FL 0.9 and xT 0.7 for a valve. For a design number, pass the real property or vendor
+  value and say which default you left in place.
+- **Pressure datum is in the field name.** `*_bar_a` is absolute and `*_bar_g` is gauge;
+  never pass one into the other. Flow units also differ by tool: valve m³/h or kg/h,
+  PSV kg/h, orifice kg/h, dispersion kg/s.
 
 ## Limits — state these honestly
 
 - Calculators, not design: results are screening/verification numbers from the stated
   standard; final sizing, vendor selection and code stamping stay with the responsible
   engineer and the vendor datasheet.
+- Results are deterministic single points: no uncertainty band, Monte Carlo or
+  sensitivity analysis. If the answer needs a range, vary the inputs yourself and say
+  which were varied.
+- `pid_tune` is analytical from a supplied FOPDT model (`process_gain_kp`,
+  `time_constant_tau_s`, `dead_time_theta_s`) — it does not fit step-test data,
+  simulate the loop or tune a live controller.
 - No live control-system connection, no loop database, no instrument index — pair with
   CAD for drawings (`hilir-cad`) and DWSIM for the process side (`dwsim-mcp`).
 - Gas dispersion is a Gaussian screening model (continuous plume, GeoJSON contours),
-  not CFD.
+  not CFD; it does not model dense-gas, puff, indoor or terrain effects.
 
 ## Using this skill in any client
 

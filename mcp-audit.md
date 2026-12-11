@@ -36,7 +36,7 @@ update this file in place; do not add dated copies.
 | `resources-mcp` | `resources.hilir.app/mcp` | 51 | claimed 39 (26+8+5); app copies at 32-ish older text | ❌→✅ rewritten to 51 (37 read + 9 compute + 5 store-bound); new series/crosswalk/source tools named; worker-1102 row merged from the app copy |
 | `techlib-mcp` | `techlib-api.hilir.app/mcp` | 32 | 32 | ✅ exact index added |
 | `tlea-mcp` | `tlea-api.hilir.app/mcp` | 9 | 9 | ✅ exact index added |
-| `hilir-instrument` | `instrument.hilir.app/mcp` | 12 | **no skill existed** | ✅ new skill from repo registry + README tool table |
+| `hilir-instrument` | `instrument.hilir.app/mcp` | 12 | **no skill existed** | ✅ new skill from repo registry + README tool table; refreshed 2026-12-11: 12 tools still exact, added the result envelope, the `initialize` guide, tool annotations and the `cases[]`/`subsystems[]` inheritance rule |
 | `hilir-memori` | `memori.hilir.app/mcp` | 25 | **no skill existed** | ✅ new skill (profiles /mcp 25, /mcp/general 20, /mcp/readonly 12) |
 | `hilir-ruang` | `ruang.hilir.app/mcp` | 12 | **no skill existed** | ✅ new skill (space-code flow, 72 h retention) |
 | `hilir-neqsim` | `neqsim.hilir.app/mcp` | 71 (native) | **no skill existed** | ✅ new skill: discovery-first (`getCapabilities`/`getSchema`/`getExample`/`searchComponents`), key native names exact, remainder enumerated live |
