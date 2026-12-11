@@ -89,6 +89,33 @@ For a flowsheet, do not author JSON from memory: `getExample` with
 `category="process"`, `name="simple-separation"`, then pass that JSON as the
 `processJson` **string**.
 
+## Golden-path conventions
+
+- **Call names are camelCase; schema lookup is snake_case.** Call `runRelief`, but ask
+  `getSchema`/`getExample` for `run_relief`. Mixing the two forms fails.
+- **Always send a value with its unit field**: `temperatureUnit` (`C`/`K`/`F`),
+  `pressureUnit` (`bara`/`barg`/`Pa`/`kPa`/`MPa`/`psi`/`atm`). `bara` is absolute —
+  never feed a gauge value into it.
+- **State the equation of state**: `SRK` (general), `PR`, `CPA` (water/glycol/methanol),
+  `GERG2008` (custody-quality gas), `PCSAFT`, `UMRPRU`. The same flash gives different
+  answers under different EOS — a number without its EOS is not reproducible.
+- **`getBenchmarkTrust` before a number informs a decision** — quote its
+  VALIDATED / TESTED / EXPERIMENTAL status and the engine version (3.30.0) with the answer.
+- **Reuse flowsheets instead of rebuilding**: register once with `manageModel` and pass
+  the returned `modelId` wherever a tool expects `processJson`; use `manageSession`
+  (30-minute TTL) for iterative construction; for many setpoint trials use
+  `runProcessLoop` (build once, re-converge each trial) after
+  `getAdjustableParameters`. For long sweeps use `streamSimulation` and poll progress
+  (`getProgress`) instead of one blocking call.
+- **Process variables use dot notation** (`'HP Sep.gasOutStream.temperature'`): discover
+  addresses with `listSimulationUnits` → `listUnitVariables`, read/set with
+  `getSimulationVariable`/`setSimulationVariable`; if an address fails, call
+  `diagnoseAutomation` before trying another spelling.
+- **Imported/converted models** (UniSim, P&ID extracts): use `crossValidateModels`
+  across equations of state and quote the spread, not one model's number.
+- **Outputs**: `generateVisualization` makes charts and `generateReport` makes Markdown
+  reports — this server produces no PDFs or CAD files (wrap results in Conteng/Ruang/CAD).
+
 ## Tool families (exact key names — 71 total, `tools/list` is live truth)
 
 - **Discovery & validation:** `getCapabilities`, `getSchema`, `getExample`,
