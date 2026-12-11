@@ -1,13 +1,13 @@
 ---
 name: mygis-mcp
-description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 32 read-only tools over free/open data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays, terrain/bathymetry, routing, static/satellite maps with Wayback history, 27 self-hosted snapshot layers with an offline OSM-roads fallback, the construction-site lens and site_report. Use when asked for any Malaysia location question — admin chain at a point, what's on the land, zoning/flood/slope for a site, ports/quarries near a site, or a map with numbers instead of pixel estimates.
+description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 32 read-only tools over free/open data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays, terrain/bathymetry, routing, static/satellite maps with Wayback history, 28 self-hosted snapshot layers with offline OSM-roads and OSM-POIs fallbacks, the construction-site lens and site_report. Use when asked for any Malaysia location question — admin chain at a point, what's on the land, zoning/flood/slope for a site, ports/quarries near a site, or a map with numbers instead of pixel estimates.
 ---
 
 # mygis MCP (Malaysia GIS)
 
 mygis is a **read-only** GIS toolkit for Malaysia over free/open data (OSM, JUPEM,
 PLANMalaysia, Forestry FMRS, DOE, Esri, GEBCO, JPPH, Statistics Canada, AAFC, USGS,
-GEM, BCER, AER) plus **27 self-hosted snapshot layers** and the NRCan land-cover
+GEM, BCER, AER) plus **28 self-hosted snapshot layers** and the NRCan land-cover
 raster overlay. **Every tool requires the `catalog:read` scope; nothing writes.**
 Coordinates are decimal degrees `[lat, lon]` and every result carries attribution
 and `retrieved_utc` — keep the attribution in anything you show a user.
@@ -102,12 +102,18 @@ lower bound, not a survey). Its `source` says which data answered — `overpass`
 `snapshot` (the self-hosted `osm-roads-malaysia` extract, with `extracted_at`) or
 `cache-stale` (a previous answer, with `cached_at`) — quote the source and date; `nearest` POIs ranked by road distance/drive time (44 category
 presets, ≤20 results); `poi_search` raw POI search (44 presets or OSM tags, ≤50 results,
-`include_road_distance:true` adds drive data per result); `jpph_comparables` valuation-
+`include_road_distance:true` adds drive data per result). Both `poi_search` (preset
+categories) and `nearest` degrade instead of failing when Overpass is down: they fall
+back to the `osm-pois-malaysia` snapshot (labelled `source: "snapshot"` with
+`extracted_at`) and then to cache-stale — quote that source instead of calling the
+answer live OSM; `jpph_comparables` valuation-
 **reference** buildings within a radius — reference records, never transactions.
 
 **SNAPSHOT LAYERS (self-hosted, no upstream call)** — `layers_list` is the catalogue first:
 id, group, **scope**, country, feature count, fields, bbox, source, licence, **access**,
-extraction date; `layer_query` fetches features near a point nearest-first. `scope`
+extraction date (28 layers today — `count` and `groups` in the reply are the live
+truth); `layer_query` fetches features near a point nearest-first. Filter the
+catalogue with `layers_list(scope:…)`; `scope`
 separates the Malaysia thematic layers (`malaysia`) from the **Overseas** panel
 (`overseas`: Canada — StatCan boundaries, AAFC ecumene/soils, BCER/AER oil & gas;
 Suriname/regional/global — USGS + GEM). Coverage is per layer: Malaysia zoning/brownfield/
@@ -116,8 +122,9 @@ partial; BCER is British Columbia only; AER is Alberta and `access: "internal"`
 (non-commercial, do not republish). Canada land cover is a raster map overlay
 (`canada_landcover`), not a `layer_query` snapshot — **check a layer's bbox before
 treating an empty result as a finding**. Groups: planning, safety, land-property,
-**transport** (OSM drivable roads — also the `road_access` offline fallback), utilities,
-energy, terrain. A query that stops at a size cap returns `truncated: true` and
+**transport** (`osm-roads-malaysia` + `osm-pois-malaysia` — the `road_access` and
+`poi_search`/`nearest` offline fallbacks), utilities, energy, terrain. A query that
+stops at a size cap returns `truncated: true` and
 `scanned_rows` — then `count` is a floor, never "nothing here". On contour layers each hit
 carries `elevation_m` — the surveyed 5 m band, not a spot height — plus a contour summary.
 
@@ -130,7 +137,8 @@ via `purpose:'plot'` (satellite — what is on the land), `'terrain'` (JUPEM 1:5
 `'context'` (street + labels), `'pair'` (both, for side-by-side recon); explicit
 `satellite`/`topo`/`views`/`labels` override the preset and the response's `basemap` block
 reports what actually applied — cite it. `layers:[ids]` draws snapshot layers under your own
-markup (≤3 layers × 150 features; they query the **rendered viewport**, so zoom decides
+markup — including Overseas ids (Canada, Suriname, regional/global), not only Malaysia
+layers (≤3 layers × 150 features; they query the **rendered viewport**, so zoom decides
 coverage). `grid:true` + `scale_bar:true` give georeferenced output (bbox + metres/pixel +
 pixel↔lat/lon transform in the JSON — read coordinates off the grid and feed them to
 `measure`). Image ≤1024×1024. `imagery_info` satellite capture date/resolution without
@@ -147,13 +155,17 @@ height aware); `sea_route` indicative nautical distance between ports + passages
 decision maker reads it (land planning, tenure, safety/environment, terrain/imagery,
 utilities, marine, property); snapshot layers feed their own group, queried within 1 km,
 capped at 3 hits, distances to the feature **CENTROID** (no point-in-polygon — proximity is
-not containment). A capped snapshot scan says `truncated: true` (count is a floor).
+not containment). A capped snapshot scan says `truncated: true` with `scanned_rows`
+(count is a floor) — in `site_report` those two fields appear per snapshot block, only
+when that block's scan was capped.
 Per-source best-effort: an `{ error }` inside a group never fails the call. When two
 sources in the reply disagree (e.g. DUN `N.20` from zoning vs `N.22` from the bundled
 boundaries) a top-level `conflicts` array names **both** values and both sources — neither
 is preferred, so never pick one silently. `service_status` probes FMRS **twice** (the
 token-gated national HSK overlay and a per-state service), the **whole Overpass mirror
-pool** (`ok` = at least one answered), OSRM, gisdev, JUPEM UPI and JPPH; each failure is
+pool** (`ok` = at least one answered; `fallback` names what still serves when none did —
+`road_access` reads the roads snapshot, `poi_search`/`nearest` the POIs snapshot), OSRM,
+gisdev, JUPEM UPI and JPPH; each failure is
 tagged `error`, `auth_required` or `stopped` (cached 5 min, `force:true` re-probes) —
 **the first triage step: a timeout is not "nothing there" until a probe says the source
 answered**.
@@ -196,14 +208,16 @@ area, `route`/`sea_route` between them, one static_map marking both.
 
 ## Gotchas (each has cost a debugging session)
 
-- **Overpass-backed tools (`poi_search`, `nearest`, `road_access`, `features_in_area`,
-  `whats_here`) can be slow** on the public instance: on a timeout, retry **once** (the
-  query keeps running and caches), then shrink the radius — don't loop. A failure now lists
-  **every** mirror it tried (`all 3 endpoints failed: <host>: <reason>`), so quote that and
-  check `service_status` instead of blaming the data. `road_access` no
-  longer fails when every mirror is down: it answers from the shipped roads snapshot or a
-  stale cache and says so in `source`/`fallback_reason` (check `source` before calling the
-  answer "live OSM").
+- **Overpass-backed tools can be slow** on the public instance: on a timeout, retry
+  **once** (the query keeps running and caches), then shrink the radius — don't loop. A
+  failure now lists **every** mirror it tried (`all 3 endpoints failed: <host>: <reason>`),
+  so quote that and check `service_status` instead of blaming the data. Three tools now
+  degrade instead of failing when every mirror is down: `road_access` answers from the
+  shipped `osm-roads-malaysia` snapshot or cache-stale, and `poi_search` (preset
+  categories) and `nearest` answer from the `osm-pois-malaysia` snapshot
+  (`source: "snapshot"`, with `extracted_at`) then cache-stale. `whats_here` and
+  `features_in_area` still depend on live Overpass — retry once, then reduce the radius.
+  Check `source` before calling any of these answers "live OSM".
 - FMRS's point-in-polygon queries silently return nothing for a plain 4326 point; the server
   already wraps points in a small envelope — so if `forest_status`/`mukim_lookup` return
   nothing while `service_status` shows the state's FMRS service answering, the area simply
