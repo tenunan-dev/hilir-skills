@@ -21,7 +21,7 @@ and `retrieved_utc` — keep the attribution in anything you show a user.
 | Auth header | `Authorization: Bearer <credential>` — `x-api-key: <credential>` is accepted identically |
 | Credential | A hilir Access JWT with `aud = https://mygis.hilir.app` (the resource origin, **never** the client name `mygis`), or a person's estate key with `catalog:read`. Obtain/refresh at [access.hilir.app](https://access.hilir.app) |
 | Accept header | `application/json, text/event-stream` (responses may arrive as SSE `data:` lines) |
-| Rate limit | Per-key 60/min — exceeding returns `429` with `Retry-After`; respect it |
+| Rate limit | Per-caller 60/min — the budget follows the verified caller (user `sub` for a JWT, key hash for an estate key), so refreshing an access token does **not** reset it; exceeding returns `429` with `Retry-After` |
 
 **Stateless Streamable HTTP — no session handshake.** Every POST is standalone: no
 `mcp-session-id`, no `initialize`/`notifications/initialized`. Send the method straight:
@@ -55,6 +55,13 @@ Credential rules that were deliberately settled and must not be "simplified":
   endpoint at 50 req/10 s per edge+IP; mygis opens a local 10 s circuit on repeated
   401/403/429. If a 401 persists, wait it out and mint a fresh key at Access — retrying the
   same key rapidly blocks your IP longer.
+- **Rate limits follow the identity, not the token string.** Minting a fresh access token
+  every few minutes does not buy a fresh budget — that is deliberate (a rotating token used
+  to multiply one caller's allowance).
+- The browser map's public routes are limited separately per IP: `/api/layers/:id/features`
+  at `RATE_LIMIT_PER_MIN` (60/min default) and `/api/tiles/*` at 10× that (600/min minimum),
+  because one map view fetches many tiles. A `429` there while scripting tiles is normal —
+  back off, don't retry in a loop.
 - Scripted probes against hilir hosts must send a real User-Agent — Cloudflare answers
   library-default `python-urllib` fingerprints with error 1010 (curl is fine).
 
@@ -102,11 +109,12 @@ lower bound, not a survey). Its `source` says which data answered — `overpass`
 `snapshot` (the self-hosted `osm-roads-malaysia` extract, with `extracted_at`) or
 `cache-stale` (a previous answer, with `cached_at`) — quote the source and date; `nearest` POIs ranked by road distance/drive time (44 category
 presets, ≤20 results); `poi_search` raw POI search (44 presets or OSM tags, ≤50 results,
-`include_road_distance:true` adds drive data per result). Both `poi_search` (preset
-categories) and `nearest` degrade instead of failing when Overpass is down: they fall
-back to the `osm-pois-malaysia` snapshot (labelled `source: "snapshot"` with
-`extracted_at`) and then to cache-stale — quote that source instead of calling the
-answer live OSM; `jpph_comparables` valuation-
+`include_road_distance:true` adds drive data per result). Both `poi_search` (the 27 preset
+categories the POI extract covers) and `nearest` degrade instead of failing when Overpass
+is down: they fall back to the `osm-pois-malaysia` snapshot (labelled `source: "snapshot"`
+with `extracted_at`) and then to cache-stale — the presets with no snapshot coverage
+(fuel, places of worship, transport stops, landuse logistics) decline instead of reporting
+an empty snapshot as a live finding; quote the source instead of calling the answer live OSM; `jpph_comparables` valuation-
 **reference** buildings within a radius — reference records, never transactions.
 
 **SNAPSHOT LAYERS (self-hosted, no upstream call)** — `layers_list` is the catalogue first:
@@ -136,7 +144,12 @@ level; ≈450 m cells, not for navigation).
 via `purpose:'plot'` (satellite — what is on the land), `'terrain'` (JUPEM 1:50k relief),
 `'context'` (street + labels), `'pair'` (both, for side-by-side recon); explicit
 `satellite`/`topo`/`views`/`labels` override the preset and the response's `basemap` block
-reports what actually applied — cite it. `layers:[ids]` draws snapshot layers under your own
+reports what actually applied — cite it. `subject:"Kertih, Terengganu"` geocodes and frames
+in one call: MyGeoName first for Malaysia, then Nominatim, so **overseas subjects work**
+(no hidden country filter). An ambiguous name returns
+`{"ambiguous": true, "candidates": [...]}` instead of guessing — re-run with `center+zoom`
+on the intended hit, or make the subject more specific; if both geocoders fail it returns an
+error telling you to pass `center`/`bbox` instead. `layers:[ids]` draws snapshot layers under your own
 markup — including Overseas ids (Canada, Suriname, regional/global), not only Malaysia
 layers (≤3 layers × 150 features; they query the **rendered viewport**, so zoom decides
 coverage). `grid:true` + `scale_bar:true` give georeferenced output (bbox + metres/pixel +
@@ -162,7 +175,8 @@ Per-source best-effort: an `{ error }` inside a group never fails the call. When
 sources in the reply disagree (e.g. DUN `N.20` from zoning vs `N.22` from the bundled
 boundaries) a top-level `conflicts` array names **both** values and both sources — neither
 is preferred, so never pick one silently. `service_status` probes FMRS **twice** (the
-token-gated national HSK overlay and a per-state service), the **whole Overpass mirror
+token-gated national HSK overlay and **every per-state service**, each listed under
+`state_services[]` with its own status), the **whole Overpass mirror
 pool** (`ok` = at least one answered; `fallback` names what still serves when none did —
 `road_access` reads the roads snapshot, `poi_search`/`nearest` the POIs snapshot), OSRM,
 gisdev, JUPEM UPI and JPPH; each failure is
@@ -186,6 +200,10 @@ For plain "what is at this point" recon, swap `construction_site` for `whats_her
 `land_cover` + `land_use` + `forest_status`/`sarawak_land_status` (or just call
 `site_report` once). Compare plots: `land_cover_stats` per plot, `measure` each polygon's
 area, `route`/`sea_route` between them, one static_map marking both.
+
+When the task starts from a **name** rather than a coordinate, `static_map(subject:…)` does
+geocode + frame + labelled marker in one call (works overseas); it returns candidates
+instead of an image when the name is ambiguous, so resolve the candidate first.
 
 ## Honesty rules (carry into every answer)
 
@@ -213,17 +231,23 @@ area, `route`/`sea_route` between them, one static_map marking both.
   failure now lists **every** mirror it tried (`all 3 endpoints failed: <host>: <reason>`),
   so quote that and check `service_status` instead of blaming the data. Three tools now
   degrade instead of failing when every mirror is down: `road_access` answers from the
-  shipped `osm-roads-malaysia` snapshot or cache-stale, and `poi_search` (preset
-  categories) and `nearest` answer from the `osm-pois-malaysia` snapshot
+  shipped `osm-roads-malaysia` snapshot or cache-stale, and `poi_search` (the presets the
+  extract covers) and `nearest` answer from the `osm-pois-malaysia` snapshot
   (`source: "snapshot"`, with `extracted_at`) then cache-stale. `whats_here` and
   `features_in_area` still depend on live Overpass — retry once, then reduce the radius.
   Check `source` before calling any of these answers "live OSM".
+- **Radius units differ by tool, and a wrong key is silently dropped.** `poi_search` takes
+  `radius_m` (metres, default 1000), while `nearest` and `road_access` take `radius_km`
+  (defaults 10 and 2). Passing `radius_km` to `poi_search` does not error — the schema strips
+  the unknown key, the search silently uses 1 km, and the answer looks like "no POIs here".
+  When an empty list surprises you, read `area.radius_m` in the reply before doubting the data.
 - FMRS's point-in-polygon queries silently return nothing for a plain 4326 point; the server
   already wraps points in a small envelope — so if `forest_status`/`mukim_lookup` return
   nothing while `service_status` shows the state's FMRS service answering, the area simply
-  has no polygon there. FMRS availability is **per state**: Melaka, Pahang, Kedah, N. Sembilan,
-  Penang, Kelantan, Perak and W.P. Kuala Lumpur were stopped upstream on 2026-11-23, while
-  Selangor, Johor, Perlis and Terengganu answered.
+  has no polygon there. FMRS availability is **per state** and changes upstream: on
+  2026-12-11 the probe showed Selangor, Johor, Perlis and Terengganu answering while Melaka,
+  Pahang, Kedah, N. Sembilan, Penang, Kelantan, Perak and W.P. Kuala Lumpur were stopped.
+  `service_status` is the live truth — quote it rather than this list.
 - `land_use` rides a dev server: transient timeouts are normal, retry cleanly; don't treat a
   timeout as "unplanned land".
 - `admin_lookup`/`cadastral_lookup` are offline and instant — use them to sanity-check a
