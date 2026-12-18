@@ -1,16 +1,18 @@
 ---
 name: mygis-mcp
-description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 32 read-only tools over free/open data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays, terrain/bathymetry, routing, static/satellite maps with Wayback history, 28 self-hosted snapshot layers with offline OSM-roads and OSM-POIs fallbacks, the construction-site lens and site_report. Use when asked for any Malaysia location question — admin chain at a point, what's on the land, zoning/flood/slope for a site, ports/quarries near a site, or a map with numbers instead of pixel estimates.
+description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 35 read-only tools over free/open and official data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays/land context, terrain/bathymetry, routing, static/satellite maps with Wayback history, 44 self-hosted snapshot layers (including 16 Sarawak internal, offline OSM-roads and OSM-POIs fallbacks), Malaysia historical weather/2–100 yr storm extremes/tropical cyclones/tides & coastal storm surge, the construction-site lens and site_report. Use when asked for any Malaysia location, engineering site, climate/storm, or coastal tide/surge question.
 ---
 
-# mygis MCP (Malaysia GIS)
+# mygis MCP (Malaysia GIS & Metocean)
 
-mygis is a **read-only** GIS toolkit for Malaysia over free/open data (OSM, JUPEM,
-PLANMalaysia, Forestry FMRS, DOE, Esri, GEBCO, JPPH, Statistics Canada, AAFC, USGS,
-GEM, BCER, AER) plus **28 self-hosted snapshot layers** and the NRCan land-cover
-raster overlay. **Every tool requires the `catalog:read` scope; nothing writes.**
-Coordinates are decimal degrees `[lat, lon]` and every result carries attribution
-and `retrieved_utc` — keep the attribution in anything you show a user.
+mygis is a **read-only** GIS & metocean toolkit for Malaysia over free/open and official data
+(OSM, JUPEM, PLANMalaysia, Forestry FMRS, DOE, Esri, GEBCO, JPPH, Sarawak State Geomatics
+Centre, JMG MyGEMS, Statistics Canada, AAFC, USGS, GEM, BCER, AER, NOAA GSOD/GHCN-D/IBTrACS,
+NASA POWER, PSMSL, UHSLC, Deltares/Copernicus GTSM/CoDEC, `api.data.gov.my`) plus **44 self-hosted
+snapshot layers** (16 Sarawak internal, 2 AER Alberta internal), the NRCan land-cover raster
+overlay, and the **self-hosted Malaysia Metocean backend**. **Every tool requires the
+`catalog:read` scope; nothing writes.** Coordinates are decimal degrees `[lat, lon]` and every
+result carries attribution and `retrieved_utc` — keep the attribution in anything you show a user.
 
 ## Connection
 
@@ -65,15 +67,17 @@ Credential rules that were deliberately settled and must not be "simplified":
 - Scripted probes against hilir hosts must send a real User-Agent — Cloudflare answers
   library-default `python-urllib` fingerprints with error 1010 (curl is fine).
 
-## The 32 tools, by what you're actually doing
+## The 35 tools, by what you're actually doing
 
 **LOCATE** — `geocode` name/address → coordinates **worldwide** (MyGeoName first for Malaysia,
 Nominatim for the rest; optional `country_code`); `reverse_geocode` coordinates → address
 worldwide; `place_detect` one call: place name + address + geocode round-trip drift, plus
 Malaysia-only admin chain + JUPEM UPI hierarchy when the point is in Malaysia — the
 "where is this coordinate" answer; `admin_lookup` state/daerah/Parlimen (P.xxx)/DUN (N.xxx)
-at a point, offline and instant
-(federal territories have **no DUN** — absence is by design); `cadastral_lookup` JUPEM UPI
+at a point, offline and instant (for Sarawak, also the official March 2022 state division/
+district/sub-district served from internal `sarawak-admin-*` snapshots first with live relay
+fallback, flagging any disagreement against the federal district in `conflicts`; federal
+territories have **no DUN** — absence is by design); `cadastral_lookup` JUPEM UPI
 negeri/daerah/mukim/seksyen with codes (admin hierarchy, **NOT** lot parcels; seksyen absent
 outside gazetted cities); `mukim_lookup` FMRS mukim + forest district, with `source` naming the
 dataset — `FMRS (<service>)`, or `JUPEM UPI (MyGDI, 2017)` plus `fmrs_error` when the state
@@ -96,7 +100,11 @@ compartment, function class (Peninsular; a **stopped or token-gated FMRS service
 `reserveStatus: "unknown"` with a `reason`, never "not in a reserve" and never an
 exception** — coverage is per state: Selangor, Johor, Perlis and Terengganu answer today
 while 8 states are stopped upstream); `sarawak_land_status` Sarawak overlays (PFE, logging/oil-palm
-concessions, LPF, RSPO, protected areas, peatland).
+concessions, LPF, RSPO, protected areas, peatland, plus live 2022 PFE gazette) and `land_context`
+(division/district/sub-district, T735 land-use code, mficord soil, JMG geology, last-published
+water-level/rainfall stations, villages, settlements, and JKR roads — served from 16 internal
+`sarawak-*` snapshots first with live relay fallback; for multi-decade weather/storm/tide history
+use the Metocean tools below).
 
 **PROJECT SITE LENS — start with `construction_site`**: structure-plan zoning (density,
 height limit, plinth %, gazette), the cadastral lot, flood zone with its ARI return period,
@@ -119,15 +127,17 @@ an empty snapshot as a live finding; quote the source instead of calling the ans
 
 **SNAPSHOT LAYERS (self-hosted, no upstream call)** — `layers_list` is the catalogue first:
 id, group, **scope**, country, feature count, fields, bbox, source, licence, **access**,
-extraction date (28 layers today — `count` and `groups` in the reply are the live
-truth); `layer_query` fetches features near a point nearest-first. Filter the
+extraction date (**44 layers today** — `count` and `groups` in the reply are the live
+truth); `layer_query` fetches features near a point nearest-first (`radius_km` in km). Filter the
 catalogue with `layers_list(scope:…)`; `scope`
-separates the Malaysia thematic layers (`malaysia`) from the **Overseas** panel
+separates the Malaysia thematic layers (`malaysia`, including 16 `sarawak-*` `access: "internal"`
+layers) from the **Overseas** panel
 (`overseas`: Canada — StatCan boundaries, AAFC ecumene/soils, BCER/AER oil & gas;
-Suriname/regional/global — USGS + GEM). Coverage is per layer: Malaysia zoning/brownfield/
-lots are Melaka extracts, contours Johor, flood/slope Peninsular-wide, telco/drains
-partial; BCER is British Columbia only; AER is Alberta and `access: "internal"`
-(non-commercial, do not republish). Canada land cover is a raster map overlay
+Suriname/regional/global — USGS + GEM). Note: the Malaysia Metocean backend is **not** a
+`layer_query` snapshot — call `weather_history`, `storm_history`, or `tide_and_surge` instead.
+Coverage is per layer: Malaysia zoning/brownfield/lots are Melaka extracts, contours Johor,
+flood/slope Peninsular-wide, telco/drains partial; BCER is British Columbia only; AER is Alberta
+and `access: "internal"` (non-commercial, do not republish). Canada land cover is a raster map overlay
 (`canada_landcover`), not a `layer_query` snapshot — **check a layer's bbox before
 treating an empty result as a finding**. Groups: planning, safety, land-property,
 **transport** (`osm-roads-malaysia` + `osm-pois-malaysia` — the `road_access` and
@@ -138,7 +148,34 @@ carries `elevation_m` — the surveyed 5 m band, not a spot height — plus a co
 
 **TERRAIN & WATER** — `elevation` DEM at a point (±10 m) with optional profile along
 waypoints (gain/loss/min/max); `seabed_depth` GEBCO value (negative = metres below sea
-level; ≈450 m cells, not for navigation).
+level; ≈450 m cells, not for navigation). Pair both with `tide_and_surge` for coastal freeboard,
+tidal datums, sea-level rise, and storm surge.
+
+**METOCEAN (self-hosted, internal team via MCP `catalog:read`; never on public `/api/layers`)** —
+All 3 tools accept either `location` (matched directly against 205 Malaysian districts, ports,
+terminals & cities plus aliases like `'Port Klang'`, `'PTP'`, `'Samalaju'`, `'KK'`, `'Kuantan'`,
+`'Kuala Lumpur'` with MyGeoName/Nominatim fallback — no prior `geocode` needed) **or** explicit
+`lat` + `lon` (Malaysia box `0.5..8.0°N, 98.5..120.5°E`; never pass only `lat` or only `lon`):
+- `weather_history`: 31 NOAA GSOD stations (1949–2025) + 16 QC'd GHCN-D GSN stations paired with
+  95 NASA POWER `0.5°×0.625°` reanalysis cells (1981–2025). Returns monthly climatology, NE/SW/
+  inter-monsoon totals, decadal rain/temp trends, top-15 declustered rainstorms & wind events,
+  GEV (`|c|<=0.15`)/Gumbel `2/5/10/20/30/50/100`-yr return periods (1d/2d/3d/5d rain in mm & max
+  wind/gust in m/s), optional `start_date`..`end_date` (`YYYY-MM-DD`) daily slice (daily rows
+  capped at 366 with `truncated: true`, while `summary` covers the full window), and optional live
+  `api.data.gov.my` 7-day forecast/warnings (`include_live_forecast: true`).
+- `storm_history`: 722 NOAA IBTrACS v04r01 (WP+NI, 1883–2026) tropical cyclone tracks within
+  `radius_km` (25–1500, default 300 km), annual frequency, monthly/decadal counts, closest &
+  strongest tracks, paired with local convective/monsoon rainfall & wind extremes.
+- `tide_and_surge`: enforces **same-basin coastal snapping** across 6 basins (`strait_of_malacca`,
+  `johor_strait`, `peninsular_east_coast`, `sarawak`, `sabah_west`, `sabah_east`) so East/West
+  coasts never cross-snap. Pairs 20 JUPEM/PSMSL RLR gauges (17 UHSLC hourly, 15-constituent
+  harmonic fit) with 347 GTSM-ERA5-E (1950–2024) + CoDEC (1979–2017) coastal nodes. Returns
+  Formzahl/regime, datums in **m rel. local MSL** (`hat_m`, `mhws_m`, `mhwn_m`, `msl_m`, `mlwn_m`,
+  `mlws_m`, `lat_m`), linear SLR trend (`slr_mm_per_yr`) & 12-month monsoon steric cycle, top-15
+  surges, 1–100 yr extreme still-water & surge return periods, offline harmonic tide prediction
+  (`predict_start` ISO UTC, `predict_hours` 6–168), and optional historical hourly obs/tide/surge
+  slice (`history_start`..`history_end`, capped at 31 days). Inland sites `>30 km` from coast
+  carry a `warnings` flag.
 
 **MAPS** — `static_map` renders a PNG and returns it inline; choose the base **deliberately**
 via `purpose:'plot'` (satellite — what is on the land), `'terrain'` (JUPEM 1:50k relief),
@@ -191,6 +228,7 @@ place_detect(lat, lon)                 → the coordinate is anchored to a citab
 layers_list()                          → valid snapshot layer ids + their coverage bbox
 construction_site(lat, lon)            → the project lens in one call
 layer_query(layer, lat, lon)           → a specific snapshot layer near the point
+weather_history / storm_history / tide_and_surge(location) → climate, 2–100 yr extremes, tides & surge
 road_access / nearest / poi_search     → serving road + logistics
 static_map(purpose:'plot', layers:[…], grid:true, scale_bar:true) → show it
 measure(points)                        → exact numbers for anything you estimated
@@ -219,6 +257,7 @@ instead of an image when the name is ambiguous, so resolve the candidate first.
 - **`forest_status` unknown ≠ outside a reserve.** `reserveStatus: "unknown"` with a
   `reason` is an upstream condition (state service stopped, token required, timeout).
 - Extracts are **planning-grade, not survey-grade**; DEM is ±10 m; GEBCO is ≈450 m cells.
+- Metocean daily/reanalysis rain smooths sub-hourly cloudbursts — verify statutory drainage/wind design against DID HP1/HP26, MSMA 2nd Ed, and MS 1553; tide heights are in **m rel. local MSL** (NOT Admiralty Chart Datum/LAT) and GTSM still-water excludes wave setup/SLR — verify marine design with JUPEM.
 - `jpph_comparables` are reference records, **not transactions and not a valuation**.
 - Nothing here is a title search, a valuation, a permit or a geotechnical opinion.
 - Proximity in snapshot results is to the feature centroid, not containment.
@@ -237,10 +276,11 @@ instead of an image when the name is ambiguous, so resolve the candidate first.
   `features_in_area` still depend on live Overpass — retry once, then reduce the radius.
   Check `source` before calling any of these answers "live OSM".
 - **Radius units differ by tool, and a wrong key is silently dropped.** `poi_search` takes
-  `radius_m` (metres, default 1000), while `nearest` and `road_access` take `radius_km`
-  (defaults 10 and 2). Passing `radius_km` to `poi_search` does not error — the schema strips
-  the unknown key, the search silently uses 1 km, and the answer looks like "no POIs here".
-  When an empty list surprises you, read `area.radius_m` in the reply before doubting the data.
+  `radius_m` (metres, default 1000), while `nearest`, `road_access`, `layer_query`, and
+  `storm_history` take `radius_km` (kilometres: defaults 10, 2, 5, and 300). Passing
+  `radius_km` to `poi_search` does not error — the schema strips the unknown key, the
+  search silently uses 1 km, and the answer looks like "no POIs here". When an empty
+  list surprises you, read `area.radius_m` in the reply before doubting the data.
 - FMRS's point-in-polygon queries silently return nothing for a plain 4326 point; the server
   already wraps points in a small envelope — so if `forest_status`/`mukim_lookup` return
   nothing while `service_status` shows the state's FMRS service answering, the area simply
