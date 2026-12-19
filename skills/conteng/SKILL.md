@@ -1,11 +1,11 @@
 ---
 name: conteng
-description: Annotate PDFs and images with mm-level precision through the Conteng MCP server (conteng.hilir.app) — highlights, boxes, arrows, numbered review pins, callouts, stamps, true redaction, page surgery, drawing coordinate-system registration, annotated exports, review reports, and creating/editing PDFs, images, DOCX, XLSX and PPTX deliverables. Use it whenever the user asks to mark up, annotate, review, comment on, redact, merge, measure or check a PDF, plan, drawing or image; create a PDF, DOCX, XLSX, PPTX or image from content; extract text, tables or images (OCR/vector geometry); ask "where is X on the drawing" in plant Easting/Northing; or produce an annotated deliverable or numbered review report.
+description: Annotate PDFs and images with mm-level precision through the Conteng MCP server (conteng.hilir.app) — highlights, boxes, arrows, numbered review pins, callouts, stamps, true redaction, page surgery, drawing coordinate-system registration, annotated exports, review reports, creating/editing PDFs and images, editing and converting existing Word, Excel and PowerPoint files, and PDF signatures. Use it whenever the user asks to mark up, annotate, review, comment on, redact, merge, measure or check a PDF, plan, drawing or image; create a PDF, DOCX, XLSX, PPTX or image from content; edit an existing Office file or add tracked changes; convert between Office, PDF and HTML; extract text, tables or images (OCR/vector geometry); ask "where is X on the drawing" in plant Easting/Northing; or produce an annotated deliverable or numbered review report.
 ---
 
 # Conteng — annotating documents and drawings over MCP
 
-Conteng is a remote MCP server at `https://conteng.hilir.app/mcp` (40 tools — `tools/list`
+Conteng is a remote MCP server at `https://conteng.hilir.app/mcp` (45 tools — `tools/list`
 is the live count). It stores a document
 byte-identically, keeps markup in an annotation store, and composes it onto a copy at
 view/export time — **the original is never modified**. Every tool is self-describing: read
@@ -112,7 +112,8 @@ Conteng also **creates** files: `conteng_create_pdf` (from markdown, blocks or h
 size, margins, header/footer with page numbers, metadata, outline), `conteng_create_image`,
 `conteng_create_docx`, `conteng_create_xlsx`, `conteng_create_pptx`. It **edits** PDFs and
 images: `conteng_edit_pdf` (insert/replace/erase text, images, shapes, watermark, form
-fill, merge another PDF, links, outline, crop, flatten, protect) and `conteng_edit_image`.
+fill, merge another PDF, links, outline, crop, flatten, protect, form fields, attachments,
+Bates numbers, several pages per sheet, sanitize, compress) and `conteng_edit_image`.
 Both return a **new** `file_id` — the source and its annotations are untouched and do not
 follow; annotate the produced file. Workflow: create or edit → `conteng_view` to verify →
 `conteng_export` → `conteng_download`. Read `conteng_info.form.fields` before `fill_form`.
@@ -124,18 +125,43 @@ Combining: `conteng_merge_files`. Large files: `conteng_put_file_chunk` (upload 
 `conteng_download` with `chunk_bytes`+`offset` (8 MB inline cap), `conteng_transfer_url`
 (signed streaming URLs), `conteng_export(optimize=true, downsample_dpi=150)`.
 
-## All 40 tools (by family)
+## Word, Excel and PowerPoint files
+
+Upload the file, then `conteng_read_office` → `conteng_edit_office` → `conteng_view` →
+`conteng_download` **without `export_id`**. Every edit gives a new file.
+
+- **Read before you edit.** Word block indexes, slide numbers and shape ids come from the read
+  and always mean the file *as you read it*, even after earlier ops in the same call. Excel rows
+  and columns mean the sheet as the previous op left it.
+- In someone else's Word document use `track: true` with an `author`, so they can accept or
+  reject each change.
+- Report `warnings`: they name what could not be carried over.
+- Pages are drawn on first use, so the page count is 0 until then. `conteng_view`,
+  `conteng_text` and `conteng_annotate` work on them, and `conteng_export` gives a marked-up
+  **PDF**. Line breaks can differ slightly from Microsoft Office.
+- `conteng_convert`: Office to `pdf`/`pdfa`; PDF to `docx`/`pptx`/`xlsx` (check the result;
+  scans need OCR first); HTML decks to `pdf`/`pptx`; old `.doc/.xls/.ppt` to the current format
+  before editing them.
+- A protected PDF or Office file opens with `password` on `conteng_put_file`.
+
+`conteng_signatures` checks or adds a PDF signature. `valid` means the content is untouched,
+**not** that the signer is genuine; say so. Sign last, with the owner's own .p12 and only when
+they asked. `conteng_attachments` lists and extracts files inside a PDF.
+
+## All 45 tools (by family)
 
 - Files: `conteng_put_file`, `conteng_put_file_chunk`, `conteng_files`, `conteng_info`,
   `conteng_rename_file`, `conteng_delete_file`, `conteng_new_from`, `conteng_pages`,
   `conteng_merge_files`
 - Read: `conteng_view`, `conteng_text`, `conteng_ocr`, `conteng_extract_tables`,
-  `conteng_extract_images`, `conteng_vector_code`, `conteng_locate`, `conteng_geometry`
+  `conteng_extract_images`, `conteng_vector_code`, `conteng_locate`, `conteng_geometry`,
+  `conteng_read_office`, `conteng_attachments`, `conteng_signatures`
 - Annotate: `conteng_annotate`, `conteng_edit_annotation`, `conteng_remove_annotation`,
   `conteng_layers`, `conteng_list_annotations`
 - Register: `conteng_grid`, `conteng_calibrate`, `conteng_set_scale`, `conteng_where`
 - Create/edit: `conteng_create_pdf`, `conteng_create_image`, `conteng_create_docx`,
-  `conteng_create_xlsx`, `conteng_create_pptx`, `conteng_edit_pdf`, `conteng_edit_image`
+  `conteng_create_xlsx`, `conteng_create_pptx`, `conteng_edit_pdf`, `conteng_edit_image`,
+  `conteng_edit_office`, `conteng_convert`
 - Deliver: `conteng_export`, `conteng_download`, `conteng_transfer_url`, `conteng_report`,
   `conteng_diff`, `conteng_list_exports`, `conteng_delete_export`
 
@@ -164,10 +190,9 @@ Combining: `conteng_merge_files`. Large files: `conteng_put_file_chunk` (upload 
 - **Raster images have no text layer** — `conteng_locate` and `conteng_text` return
   nothing. Use `conteng_view` + your own vision, and `conteng_calibrate` for precision;
   `conteng_geometry` works on vector PDFs only.
-- **DOCX/XLSX/PPTX cannot be annotated, but are produced**: `conteng_create_docx`,
-  `conteng_create_xlsx` and `conteng_create_pptx` generate Office deliverables; Conteng does
-  not preview, annotate or edit them. Deliver them with `conteng_download` and omit
-  `export_id`. XPS/EPUB/MOBI/FB2/CBZ/SVG annotate via a converted PDF copy.
+- **`conteng_export` of an Office file gives a PDF.** The Office file itself comes from
+  `conteng_download` without `export_id`. XPS/EPUB/MOBI/FB2/CBZ/SVG annotate via a converted
+  PDF copy.
 - **Check `conteng_list_annotations` before a markup pass** — editing an existing mark beats
   duplicating one, and ids come only from that listing.
 - **`conteng_view` renders ≤10 pages per call**; use `crop` (fraction rect) to zoom borders,
