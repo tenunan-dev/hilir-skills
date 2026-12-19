@@ -147,8 +147,9 @@ stops at a size cap returns `truncated: true` and
 carries `elevation_m` — the surveyed 5 m band, not a spot height — plus a contour summary.
 
 **TERRAIN & WATER** — `elevation` DEM at a point (±10 m) with optional profile along
-waypoints (gain/loss/min/max); `seabed_depth` GEBCO value (negative = metres below sea
-level; ≈450 m cells, not for navigation). Pair both with `tide_and_surge` for coastal freeboard,
+waypoints (gain/loss/min/max); `seabed_depth` GEBCO value across the full Malaysian EEZ &
+offshore South China Sea basins (`0.5–9.5°N, 97.5–121.0°E`; `elevationM` negative = metres
+below sea level; ≈450 m cells, not for navigation). Pair both with `tide_and_surge` for coastal freeboard,
 tidal datums, sea-level rise, and storm surge.
 
 **METOCEAN (self-hosted, internal team via MCP `catalog:read`; never on public `/api/layers`)** —
