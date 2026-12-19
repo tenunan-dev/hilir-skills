@@ -1,6 +1,6 @@
 ---
 name: mygis-mcp
-description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 35 read-only tools over free/open and official data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays/land context, terrain/bathymetry, routing, static/satellite maps with Wayback history, 44 self-hosted snapshot layers (including 16 Sarawak internal, offline OSM-roads and OSM-POIs fallbacks), Malaysia historical weather/2–100 yr storm extremes/tropical cyclones/tides & coastal storm surge, the construction-site lens and site_report. Use when asked for any Malaysia location, engineering site, climate/storm, or coastal tide/surge question.
+description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 38 read-only tools over free/open and official data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays/land context, terrain/EEZ bathymetry, routing, static/satellite maps with Wayback history, 44 self-hosted snapshot layers (including 16 Sarawak internal, offline OSM-roads and OSM-POIs fallbacks), Malaysia historical weather/2–100 yr storm extremes/tropical cyclones/tides & coastal storm surge, offshore wave climate/ocean currents/WOA23 water-column & seabed/cable route profiling, the construction-site lens and site_report. Use when asked for any Malaysia location, engineering site, climate/storm, coastal tide/surge, or offshore metocean/seabed question.
 ---
 
 # mygis MCP (Malaysia GIS & Metocean)
@@ -177,6 +177,21 @@ terminals & cities plus aliases like `'Port Klang'`, `'PTP'`, `'Samalaju'`, `'KK
   (`predict_start` ISO UTC, `predict_hours` 6–168), and optional historical hourly obs/tide/surge
   slice (`history_start`..`history_end`, capped at 31 days). Inland sites `>30 km` from coast
   carry a `warnings` flag.
+
+**OFFSHORE METOCEAN & SEABED (Malaysian EEZ `0.5–9.5°N, 97.5–121.0°E`, MCP `catalog:read`)** —
+Accept `location` (e.g. `'Central Luconia'`, `'Gumusut-Kakap'`, `'PM3 CAA'`, `'MTJDA'`, `'Balingian'`,
+`'Baram Delta'`, `'Sabah Trough'`, or Malaysian ports/cities) **or** `lat` + `lon`:
+- `wave_climate`: 48 Open-Meteo Marine 5-yr daily wave hindcast nodes (2022–2026) + 640 Zenodo
+  24392871 ERA5 100-yr wind-wave environmental contour cells (+ SSP5-8.5 delta). Returns monthly/
+  monsoon `Hs`/`Tp`/dir, wind-sea vs swell %, 8-sector rose, marine workability (`Hs < 1.0..3.0 m`),
+  screening 1–100 yr `Hs`/`Hmax`, and optional live 7-day forecast (`include_live_forecast: true`).
+- `ocean_currents`: 1,330 NOAA AOML Global Drifter cells (annual/12-month `U`/`V`/speed/dir/SST,
+  eddy RMS/EKE, `p95`/`p99`) + 149 NOAA WOA23 1.00° annual & seasonal (JFM/AMJ/JAS/OND) T/S/EOS-80
+  density vertical profiles (optional `depth_m` interpolation) + optional live 7-day forecast.
+- `seabed_profile`: SRTM15+ v2.4 (15 arc-sec ~450 m depth + 3×3 Horn slope/aspect/roughness +
+  physiographic zone & slope-hazard class), Dutkiewicz et al. (2015) surficial lithology, GlobSed v2
+  total sediment thickness, and TeleGeography submarine cables (`cable_search_radius_km`), supporting
+  point mode and pipeline/cable `waypoints` route corridor profiling.
 
 **MAPS** — `static_map` renders a PNG and returns it inline; choose the base **deliberately**
 via `purpose:'plot'` (satellite — what is on the land), `'terrain'` (JUPEM 1:50k relief),
