@@ -1,13 +1,11 @@
 ---
 name: hilir-neqsim
-description: Run upstream/midstream oil & gas thermodynamics and process simulation through the HILIR NeqSim MCP server (neqsim.hilir.app, Equinor NeqSim 3.30.0, 71 tools) — TP/PH/PS flashes and phase envelopes, property tables, PVT and hydrate/flow-assurance studies, batch and steady-state/dynamic process simulation, pipelines, API 521 relief and blowdown, flare networks, equipment sizing, HAZOP/LOPA/SIL screening and water hammer. Use whenever the user asks to flash a mixture, get a phase envelope or PVT curve, check hydrate risk, simulate a process or pipeline, size relief/blowdown or flare systems, or run a NeqSim study — and route plant-wide steady-state flowsheets needing a full unit-op flowsheet to DWSIM instead.
+description: Run upstream/midstream oil & gas thermodynamics and process simulation through the HILIR NeqSim MCP server (neqsim.hilir.app, Equinor NeqSim 3.30.0, 59 active tools; 12 upstream tools disabled at gateway) — TP/PH/PS flashes and phase envelopes, property tables, PVT and hydrate/flow-assurance studies, batch and steady-state/dynamic process simulation, pipelines, API 521 relief and blowdown, flare networks, equipment sizing, HAZOP screening and water hammer. Use whenever the user asks to flash a mixture, get a phase envelope or PVT curve, check hydrate risk, simulate a process or pipeline, size relief/blowdown or flare systems, or run a NeqSim study — route SIL/LOPA to HILIR Instrument (sil_verify) and plant-wide unit-op flowsheets to DWSIM instead.
 ---
 
 # HILIR NeqSim — upstream thermodynamics & process simulation over MCP
 
-`neqsim.hilir.app` is a gated proxy to Equinor's **NeqSim MCP server 3.30.0** (71 tools,
-exposed natively — this Worker adds auth and an agent-guidance layer, it does not change
-tool names, schemas or results). NeqSim is a thermodynamics/process engine for upstream
+`neqsim.hilir.app` is a gated proxy to Equinor's **NeqSim MCP server 3.30.0** (`59` active tools exposed; `12` of `71` upstream tools disabled at the gateway — this Worker adds auth, an agent-guidance layer, and gateway filtering without altering Equinor's upstream container, tool names, schemas or results). See `docs/CALCULATION-MANUAL.md` for all equations, benchmark trust tiers, and standards sources. NeqSim is a thermodynamics/process engine for upstream
 and midstream oil & gas: flashes, phase envelopes, PVT, hydrate and flow assurance,
 dynamic blowdown to API 521, relief and flare networks. The engine's own discovery tools
 are authoritative: **call `getCapabilities`, `getSchema` and `getExample` before any
@@ -116,11 +114,11 @@ For a flowsheet, do not author JSON from memory: `getExample` with
 - **Outputs**: `generateVisualization` makes charts and `generateReport` makes Markdown
   reports — this server produces no PDFs or CAD files (wrap results in Conteng/Ruang/CAD).
 
-## Tool families (exact key names — 71 total, `tools/list` is live truth)
+## Tool families (exact key names — 59 active, `tools/list` is live truth)
 
 - **Discovery & validation:** `getCapabilities`, `getSchema`, `getExample`,
   `searchComponents`, `validateInput`, `validateResults`, `getBenchmarkTrust`,
-  `queryDataCatalog`, `inspectApi`, `checkToolAccess`, `getProgress`
+  `queryDataCatalog`, `getProgress`
 - **Thermodynamics & phase behaviour:** `runFlash`, `getPhaseEnvelope`,
   `getPropertyTable`, `runBatch`, `crossValidateModels`
 - **PVT, hydrate & flow assurance:** `runPVT`, `runFlowAssurance`, `runChemistry`
@@ -131,20 +129,19 @@ For a flowsheet, do not author JSON from memory: `getExample` with
   `getAdjustableParameters`, `diagnoseAutomation`
 - **Studies & sweeps:** `runParametricStudy`, `streamSimulation`, `compareProcesses`
 - **Safety & integrity:** `runRelief`, `runFlareNetwork`, `runWaterHammer`, `runHAZOP`,
-  `runHazopScenario`, `runLOPA`, `runSIL`, `runRiskMatrix`, `runBarrierRegister`,
+  `runHazopScenario`, `runRiskMatrix`, `runBarrierRegister`,
   `runSafetySystemPerformance`, `runRootCauseAnalysis`, `runMaterialsReview`,
   `runNorsokS001Clause10Review`, `runOpenDrainReview`, `runOperationalStudy`
 - **Domain:** `runReservoir`, `runFieldEconomics`, `runBioprocess`, `calculateStandard`
 - **Reporting & orchestration:** `generateReport`, `generateVisualization`,
-  `composeWorkflow`, `composeMultiServerWorkflow`, `bridgeTaskWorkflow`,
-  `runAgenticEngineering`, `runCapability`, `runPlugin`, `solveTask`
-- **Administration:** `manageIndustrialProfile`, `manageSecurity`,
-  `manageValidationProfile`, `getAutomationLearningReport`
+  `composeWorkflow`, `runCapability`
+- **Administration:** `manageValidationProfile`
 
-Call them by the exact names `tools/list` returns. `composeMultiServerWorkflow` plans
-estate hand-offs as metadata only — it never calls another server and rejects
-credentials; `solveTask` is an experimental router and fails closed in governed
-profiles.
+### Disabled upstream tools (12 — disabled at gateway, not removed)
+- **Safety duplicates (routed to `hilir-instrument`):** `runSIL` and `runLOPA` are disabled at the HILIR gateway (`tools/list` omits them; `tools/call` returns JSON-RPC `-32601`). Use **`instrument:sil_verify`** (`https://instrument.hilir.app/mcp`), which implements IEC 61508-6 Annex B + Route 1H (`beta`, imperfect `PTC`, `MTTR`, SFF/HFT).
+- **Non-HILIR admin/meta tools:** `manageSecurity`, `manageIndustrialProfile`, `checkToolAccess`, `composeMultiServerWorkflow`, `solveTask`, `bridgeTaskWorkflow`, `runAgenticEngineering`, `getAutomationLearningReport`, `inspectApi`, `runPlugin`.
+
+Call active tools by the exact names `tools/list` returns.
 
 ## Rules that bite
 
@@ -160,8 +157,8 @@ profiles.
 - **API 521 relief/flare results are screening numbers** from the stated inputs —
   present them with relieving cases, accumulation/backpressure assumptions, and the
   caveat that final relief design needs the site's code calculation and vendor data.
-  The same label applies to LOPA, SIL, risk-matrix, HAZOP, water-hammer, flare
-  radiation and barrier outputs: screening, never an issued design.
+  The same label applies to risk-matrix, HAZOP, water-hammer, flare
+  radiation and barrier outputs: screening, never an issued design. (SIL/LOPA belong to `instrument:sil_verify`.)
 - **The gateway is stateful on your behalf.** It keeps one upstream session per
   credential and replays once if that session goes stale, so a stateless one-shot call
   still works. You do not need to manage `mcp-session-id` yourself.
