@@ -133,7 +133,7 @@ All 12 names above are the server's `tools/list` as of writing; trust `tools/lis
   `time_constant_tau_s`, `dead_time_theta_s`) — it does not fit step-test data,
   simulate the loop or tune a live controller.
 - No live control-system connection, no loop database, no instrument index — pair with
-  CAD for drawings (`hilir-cad`) and DWSIM for the process side (`dwsim-mcp`).
+  CAD for drawings (`hilir-cad`) and DWSIM for the process side (`hilir-dwsim`).
 - `sil_verify` is the estate's authoritative SIL/LOPA tool (`neqsim:runSIL` and `neqsim:runLOPA` are disabled at the NeqSim gateway). See `docs/CALCULATION-MANUAL.md` for every equation, default, and standard reference.
 - Gas dispersion is a Gaussian screening model (continuous plume, GeoJSON contours),
   not CFD; it does not model dense-gas, puff, indoor or terrain effects — route 3D flammable obstacle/indoor dispersion to `hilir-cfd` (`cfd.hilir.app`).

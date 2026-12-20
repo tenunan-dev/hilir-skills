@@ -1,5 +1,5 @@
 ---
-name: mygis-mcp
+name: hilir-mygis
 description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 38 read-only tools over free/open and official data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays/land context, terrain/EEZ bathymetry, routing, static/satellite maps with Wayback history, 44 self-hosted snapshot layers (including 16 Sarawak internal, offline OSM-roads and OSM-POIs fallbacks), Malaysia historical weather/2–100 yr storm extremes/tropical cyclones/tides & coastal storm surge, offshore wave climate/ocean currents/WOA23 water-column & seabed/cable route profiling, the construction-site lens and site_report. Use when asked for any Malaysia location, engineering site, climate/storm, coastal tide/surge, or offshore metocean/seabed question.
 ---
 
@@ -67,7 +67,7 @@ Credential rules that were deliberately settled and must not be "simplified":
 - Scripted probes against hilir hosts must send a real User-Agent — Cloudflare answers
   library-default `python-urllib` fingerprints with error 1010 (curl is fine).
 
-## The 35 tools, by what you're actually doing
+## The 38 tools, by what you're actually doing
 
 **LOCATE** — `geocode` name/address → coordinates **worldwide** (MyGeoName first for Malaysia,
 Nominatim for the rest; optional `country_code`); `reverse_geocode` coordinates → address

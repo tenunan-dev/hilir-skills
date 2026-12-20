@@ -2,10 +2,11 @@
 
 Canonical aggregator for the Hilir estate's agent skills. One subfolder per app, each
 containing a `SKILL.md` in the portable [Agent Skills](https://agentskills.io) format
-(frontmatter carries exactly `name` + `description`; `name` matches the subfolder):
+(frontmatter carries exactly `name` + `description`; `name` matches the subfolder).
+Every skill is named **`hilir-<app>`**, with no `-mcp` ending:
 
 ```
-skills/<skill-name>/SKILL.md
+skills/hilir-<app>/SKILL.md
 ```
 
 Every skill teaches an agent to use one live `*.hilir.app` MCP server: how to connect,
@@ -18,33 +19,35 @@ Fix a skill here first, then re-copy it to the app repo — never fork the conte
 
 ## Scope
 
-In scope (13 apps): TechLib, TLEA, 5M Resources, myGIS, Thunderbolt, Atur,
-Instrument, DWSIM, CAD, Conteng, Memori, Ruang, NeqSim.
+In scope (15 apps): TechLib, TLEA, 5M Resources, myGIS, Thunderbolt, Atur,
+Instrument, DWSIM, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur.
 
 Out of scope (no skill here, by design): the landing page (`hilir-landing`), SSO/API-key
 service (`hilir-access`), and Market Intel / WoodMac (`woodmac-mcp`) — those are run
 from their own repos and are not agent-skill targets. `archive/` and `local-archive/`
 hold superseded material and are not skills.
 
-## Current skills (13)
+## Current skills (15)
 
 | Folder | Serves | MCP server | App repo |
 |---|---|---|---|
-| `skills/techlib-mcp` | Technology evidence: cards, costs with basis, vendors, equipment, products, drawings, materials, projects, standards, glossary, SQL/graph (32 tools) | `techlib-api.hilir.app/mcp` | `hilir-tech-library` |
-| `skills/tlea-mcp` | East Asian energy-technology evidence: hybrid search, zh/ja/ko termbase, per-kind filters, licence labels (9 tools) | `tlea-api.hilir.app/mcp` | `technology-library-east-asia` |
-| `skills/resources-mcp` | 5M Resources: man-hour/cost norms, escalation with a named index, price/labour/equipment series, estimates with seals, BoE, actuals calibration (51 tools) | `resources.hilir.app/mcp` | `5m-resources` |
-| `skills/mygis-mcp` | Malaysia GIS: geocoding/admin chain, land cover/use, forest/Sarawak, terrain, routing, snapshot layers, construction-site lens (32 tools, read-only) | `mygis.hilir.app/mcp` | `mygis-mcp` |
+| `skills/hilir-techlib` | Technology evidence: cards, costs with basis, vendors, equipment, products, drawings, materials, projects, standards, glossary, SQL/graph (32 tools) | `techlib-api.hilir.app/mcp` | `hilir-tech-library` |
+| `skills/hilir-tlea` | East Asian energy-technology evidence: hybrid search, zh/ja/ko termbase, per-kind filters, licence labels (9 tools) | `tlea-api.hilir.app/mcp` | `technology-library-east-asia` |
+| `skills/hilir-5mresources` | 5M Resources: man-hour/cost norms, escalation with a named index, price/labour/equipment series, estimates with seals, BoE, actuals calibration (51 tools) | `resources.hilir.app/mcp` | `5m-resources` |
+| `skills/hilir-mygis` | Malaysia GIS: geocoding/admin chain, land cover/use, forest/Sarawak, terrain, routing, snapshot layers, metocean and seabed, construction-site lens (38 tools, read-only) | `mygis.hilir.app/mcp` | `mygis-mcp` |
 | `skills/hilir-thunderbolt` | Electrical studies: load flow, IEC 60909 short circuit, cable checks, coordination, motor starting, N-1, arc flash, project storage (32 tools) | `thunderbolt.hilir.app/mcp` | `hilir-thunderbolt` |
-| `skills/atur` | Scheduling: CPM/float, DCMA health, Monte Carlo P50/P80, EVM, delay/EOT, look-ahead, BOQ reconciliation, baselines, Gantt/report PDFs (27 tools) | `atur.hilir.app/mcp` | `hilir-atur` |
+| `skills/hilir-atur` | Scheduling: CPM/float, DCMA health, Monte Carlo P50/P80, EVM, delay/EOT, look-ahead, BOQ reconciliation, baselines, Gantt/report PDFs (27 tools) | `atur.hilir.app/mcp` | `hilir-atur` |
 | `skills/hilir-instrument` | I&C calculators: control valves, PSV, orifice, thermowell, loop power, PID tuning, SIL, C&E audit, gas dispersion, alarm KPIs, 4–20 mA/NAMUR (12 tools) | `instrument.hilir.app/mcp` | `hilir-instrument` |
-| `skills/dwsim-mcp` | Process simulation: steady-state + dynamic flowsheets, 45 unit ops, reactions, PID/dynamics, pump curves/NPSHr, HX rating, distillation screening (70 tools) | `dwsim.hilir.app/mcp` | `hilir-dwsim` |
+| `skills/hilir-dwsim` | Process simulation: steady-state + dynamic flowsheets, 45 unit ops, reactions, PID/dynamics, pump curves/NPSHr, HX rating, distillation screening (70 tools) | `dwsim.hilir.app/mcp` | `hilir-dwsim` |
 | `skills/hilir-cad` | Drawings & solids: PFD/P&ID/plan/GA/plot/iso/SLD, issued A3/A1 sheets, sheet sets, stream table, MTO, DXF/DEXPI/STEP/STL (41 tools) | `cad.hilir.app/mcp` | `hilir-cad` |
-| `skills/conteng` | Document/drawing markup & creation: mm-precision annotation, redaction, registration, OCR/tables/vector extraction, create/edit PDF-image-DOCX-XLSX-PPTX, Office and PDF conversion, PDF signatures (45 tools) | `conteng.hilir.app/mcp` | `hilir-conteng` |
+| `skills/hilir-conteng` | Document/drawing markup & creation: mm-precision annotation, redaction, registration, OCR/tables/vector extraction, create/edit PDF-image-DOCX-XLSX-PPTX, Office and PDF conversion, PDF signatures (45 tools) | `conteng.hilir.app/mcp` | `hilir-conteng` |
 | `skills/hilir-memori` | Private agent memory: pinned blocks, typed tables, run-state records, hybrid recall, knowledge graph; 14-day idle retention, run-state exempt (25 tools) | `memori.hilir.app/mcp` | `hilir-memori` |
 | `skills/hilir-ruang` | Temporary agent worktable: space codes, file write/patch/read/revert/chunked transfer; 72 h retention (12 tools) | `ruang.hilir.app/mcp` | `hilir-ruang` |
-| `skills/hilir-neqsim` | Upstream thermodynamics: flashes, phase envelopes, PVT/hydrate, process/dynamics, pipelines, API 521 relief/blowdown, flare networks (71 tools, Equinor NeqSim 3.30.0) | `neqsim.hilir.app/mcp` | `hilir-neqsim` |
+| `skills/hilir-neqsim` | Upstream thermodynamics: flashes, phase envelopes, PVT/hydrate, process/dynamics, pipelines, API 521 relief/blowdown, flare networks (59 active tools, Equinor NeqSim 3.30.0) | `neqsim.hilir.app/mcp` | `hilir-neqsim` |
+| `skills/hilir-cfd` | Gas dispersion and room ventilation by CFD: LFL and half-LFL clouds, detector points, pictures, report; EXPERIMENTAL (15 tools) | `cfd.hilir.app/mcp` | `hilir-openfoam` (GitHub: `hilir-cfd`) |
+| `skills/hilir-struktur` | Structural analysis and Eurocode checks: frames, slabs, foundations, earthquake, wind, marine, bridges, offshore (61 tools) | `struktur.hilir.app/mcp` | `hilir-struktur` |
 
-Tool counts are the live `tools/list` counts at the last audit (2026-12-10) — see
+Tool counts are the live `tools/list` counts at the last audit (2026-12-20) — see
 `mcp-audit.md`. Every skill names its tools exactly; when count and list disagree,
 `tools/list` wins (each skill says so).
 

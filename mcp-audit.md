@@ -3,7 +3,25 @@
 Document of record for MCP-server audits of the skills in this repo. Future audits
 update this file in place; do not add dated copies.
 
-**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills).
+**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, below.
+
+## Update 2026-12-20: names and two new apps
+
+- **Every skill is now named `hilir-<app>`.** Renamed: `techlib-mcp` → `hilir-techlib`,
+  `tlea-mcp` → `hilir-tlea`, `resources-mcp` → `hilir-5mresources`, `mygis-mcp` →
+  `hilir-mygis`, `dwsim-mcp` → `hilir-dwsim`, `atur` → `hilir-atur`, `conteng` →
+  `hilir-conteng`. The sections below keep the names used on 2026-12-10.
+- **Added** `hilir-cfd` (15 tools, server 0.2.0) and `hilir-struktur` (61 tools, server
+  0.7.1). Both repos had no skill. Scope is now 15 apps.
+- **Counts changed since 2026-12-10:** conteng 40 → 45, mygis 32 → 38, neqsim 71 → 59
+  active. All 15 skills name every tool their connected server offers.
+- **CAD had drifted the wrong way:** the skill was edited in `hilir-cad` from 2026-12-16 and
+  not here. The app copy was taken as canonical. The mygis app copy was behind this repo.
+- **5M Resources brought up to date:** search by meaning in `search_catalog`, BSEE offshore
+  hire rates, relevance in `select_norm`, raw-fact counts (3,155 → 15,549), and the failure
+  table (the old Worker memory error is gone; `502 origin_unavailable` is the live one).
+- **Do not confuse names:** `hilir-resources` is still the Docker image of 5M Resources in
+  `5m-resources` and `leaseweb-vps`. Only the skill is called `hilir-5mresources`.
 
 ## How this was checked
 

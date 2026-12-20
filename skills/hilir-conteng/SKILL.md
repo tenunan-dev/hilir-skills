@@ -1,5 +1,5 @@
 ---
-name: conteng
+name: hilir-conteng
 description: Annotate PDFs and images with mm-level precision through the Conteng MCP server (conteng.hilir.app) — highlights, boxes, arrows, numbered review pins, callouts, stamps, true redaction, page surgery, drawing coordinate-system registration, annotated exports, review reports, creating/editing PDFs and images, editing and converting existing Word, Excel and PowerPoint files, and PDF signatures. Use it whenever the user asks to mark up, annotate, review, comment on, redact, merge, measure or check a PDF, plan, drawing or image; create a PDF, DOCX, XLSX, PPTX or image from content; edit an existing Office file or add tracked changes; convert between Office, PDF and HTML; extract text, tables or images (OCR/vector geometry); ask "where is X on the drawing" in plant Easting/Northing; or produce an annotated deliverable or numbered review report.
 ---
 

@@ -1,0 +1,160 @@
+---
+name: hilir-struktur
+description: Analyse structures and run Eurocode design checks through the HILIR Struktur MCP server (struktur.hilir.app) — 61 tools for 3D frames, slabs and walls; concrete, steel, joint, cable, crack and deflection checks; footings, piles, retaining walls, sheet piles and slopes; earthquake and dynamic wind; staged construction; jetties, berths, breakwaters and caissons; road and cable bridges with traffic and prestress; and offshore jackets, gravity bases and floaters. Use when the user asks to analyse or size a beam, column, slab, frame, building, foundation, retaining wall, bridge, jetty, seawall, jacket, flare stack or floater, check a member or connection to Eurocode, generate load combinations, or produce a structural calculation sheet.
+---
+
+# HILIR Struktur — structural analysis and Eurocode checks over MCP
+
+`struktur.hilir.app` analyses 3D structures and checks them, mainly to the Eurocodes, with
+NORSOK, API and ABS rules offshore. Models are stored as projects with numbered revisions,
+and every analysis and check is kept as a record with hashes.
+
+The code basis is the **EN recommended values**. The Malaysian National Annex is not
+loaded, so **no result is a statement of compliance with MS EN**. Say so with the answer.
+
+## Connect
+
+```
+URL:      https://struktur.hilir.app/mcp
+Headers:  Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
+```
+
+The credential is an **estate key** from access.hilir.app (or an Access JWT with
+`aud = https://struktur.hilir.app`) carrying the scope **`struktur:run`**, the single scope
+every tool checks. `401` = missing or invalid credential; `403` = valid credential without
+the scope (fix the grant, do not retry).
+
+Open without a credential: `GET /healthz`, `/llms.txt` (the operating guide) and
+`/.well-known/oauth-protected-resource`. Projects are private to the account.
+
+## Units and signs
+
+Metres, kN, kNm, kN/m and kPa; section sizes in **mm**; strengths in MPa. Global Z is up, so
+**gravity loads are negative Z**. Axial tension is positive, and so is sagging major-axis moment.
+
+## The loop
+
+1. **`get_capabilities`** once: analysis types, checks, what is missing, size limits.
+2. **`project_create`** (`test: true` for throwaway work). It starts at revision 1.
+3. **Build the model**: `frame_generate` for a regular building, another generator from the
+   table of routes, or `get_model_schema` and `model_apply` for anything else.
+4. **`combinations_generate`**, then **`model_validate`**. Fix every error before analysing.
+5. **`analysis_run`**. Short runs answer at once; otherwise poll `analysis_status` with the
+   `record_id` (it can wait up to 45 seconds).
+6. **`results_get`** for forces, reactions and displacements.
+7. **`member_check`** or **`panel_check`** on that `record_id`, then `service_check`.
+8. **`calc_sheet`** for the calculation sheet; `export_payload` for drawings and quantities.
+
+`get_model_schema` with a `tool` name returns that tool's full argument schema. Use it
+before the larger tools: the descriptions in `tools/list` are shortened.
+
+## Routes by type of structure
+
+| Structure | Order of calls |
+|---|---|
+| Building frame | `frame_generate` (`slab_thickness` adds slabs) → `combinations_generate` → `analysis_run` → `member_check`, `panel_check` → `service_check` |
+| Foundation | `combinations_generate` with `include_geo` → `analysis_run` → `footing_check` or `pile_check` (`record_id` and node, or typed loads) |
+| Earthquake | `analysis_run` with `response_spectrum` and `seismic` → the usual checks → `results_get` view `seismic` for drifts |
+| Tall building | `stages_generate` → `analysis_run` staged; for wind, modal analysis → `tall_building_wind` → its level forces back as load cases |
+| Jetty | `jetty_generate` → `wave_loads_generate` → `combinations_generate` → `analysis_run` → `member_check`, `pile_check`; ship loads from `berthing_check`, `mooring_check` |
+| Seawall or breakwater | No model: `rock_armour_check`, `wave_overtopping`, `caisson_wave_check`, `caisson_floating`, `scour_check`, `slope_check` |
+| Girder bridge | `girder_bridge_generate` → `prestress_generate` → `traffic_loads_generate` → `combinations_generate` → `analysis_run` → `prestressed_girder_check` |
+| Cable bridge | `cable_bridge_generate` → `analysis_run` nonlinear with the tuning it returns → `model_apply` with `cable_lengths_from` → `traffic_loads_generate` with state `DEAD` → `combinations_generate` → `analysis_run` nonlinear → `cable_check`; modal and `bridge_deck_wind` for wind |
+| Jacket | `jacket_generate` → `wave_loads_generate` → `combinations_generate` with rules `norsok` → `analysis_run` nonlinear → `tubular_member_check`, `tubular_joint_check`, `offshore_pile_check`; `jacket_fatigue_check` separately |
+| Floater | No model: `floater_stability` → `floater_mooring_check` without loads → `floater_motions` with that record → `floater_mooring_check` with loads and offsets |
+| Gravity base | `floater_motions` with `fixed` for wave forces → `gravity_platform_check` |
+
+## The 61 tools
+
+- **Discovery (3):** `get_capabilities`, `get_model_schema`, `code_pack_info`
+- **Projects (5):** `project_create`, `project_list`, `project_open`, `project_archive`
+  (hide or restore), `project_purge` (permanent; a real project needs `confirm` = exact name)
+- **Model (4):** `model_apply`, `model_validate`, `combinations_generate`, `stages_generate`
+- **Generators (5, each replaces the model):** `frame_generate`, `jetty_generate`,
+  `girder_bridge_generate`, `cable_bridge_generate`, `jacket_generate`
+- **Loads (6):** `wind_pressure`, `seismic_spectrum`, `wave_conditions`,
+  `wave_loads_generate`, `traffic_loads_generate`, `prestress_generate`
+- **Analysis and output (6):** `analysis_run` (`linear`, `second_order`, `nonlinear`, `staged`,
+  `modal`, `response_spectrum`), `analysis_status`, `results_get`, `run_record`, `calc_sheet`,
+  `export_payload`
+- **Members and joints (6):** `section_properties`, `member_check` (`rc_beam`, `rc_column`,
+  `steel`), `panel_check`, `service_check`, `connection_check`, `cable_check`
+- **Ground (5):** `footing_check`, `pile_check`, `retaining_wall_check`, `sheet_pile_check`,
+  `slope_check`
+- **Dynamic wind (3):** `tall_building_wind`, `slender_structure_wind` (stacks, flares,
+  masts), `bridge_deck_wind`
+- **Prestressed girders (2):** `prestressed_girder_check` (cast in place, post-tensioned),
+  `precast_girder_check` (typed moments, optional slab cast on top)
+- **Marine and coastal (7):** `berthing_check`, `mooring_check`, `rock_armour_check`,
+  `wave_overtopping`, `caisson_wave_check`, `caisson_floating`, `scour_check`
+- **Offshore (9):** `tubular_member_check`, `tubular_joint_check`, `offshore_pile_check`,
+  `jacket_fatigue_check`, `fatigue_check` (one steel detail of any structure),
+  `gravity_platform_check`, `floater_stability`, `floater_motions`, `floater_mooring_check`
+
+Trust `tools/list` over this list when they disagree.
+
+## Reading a check
+
+| `status` | Meaning |
+|---|---|
+| `pass` / `fail` | Everything that matters was checked |
+| `incomplete` | Something that matters was **not** checked; `not_checked` says what. Never report it as a pass |
+| `design_output` | The tool sized steel that nobody has confirmed. Choose real bars, send them back, and get a pass or fail |
+
+Always pass on `not_checked`, `outside_scope`, `assumptions` and the code pack basis.
+
+## Rules that bite
+
+- **Every edit names `base_revision` and makes a new revision.** A `conflict` error means
+  the model has moved on: open the project again and reapply. Generators and
+  `combinations_generate` also raise the revision, so use the number they return.
+- **Generators replace the whole model.** Run them first, then edit.
+- **Never invent site data.** Soil values, ground acceleration, water levels, waves, currents
+  and special vehicles come from the user's investigations or the authority: ask. If you used
+  `wave_conditions` in place of a metocean study, say so.
+- **Concrete checks need `cover`**, and effective length factors are yours to choose.
+- **Waves on members take Hmax, not Hs.**
+- **EN 1997-1 needs three load sets.** Without `include_geo`, the ground checks lack theirs.
+- **`second_order` refuses loads above the elastic critical load.** That is a finding about
+  stability, not a tool fault.
+- **Too many combinations?** Name the ones that matter in `combinations`.
+- **Cables:** use `nonlinear` or `staged`. A modal analysis needs `nonlinear.state`.
+
+## Limits — state these honestly
+
+- A design aid: the responsible engineer checks and signs the design.
+- 3,000 nodes, 5,000 members, 800 panels and 250 combinations.
+- Material stays linear: no yielding or cracking during analysis, no pushover and no time
+  history. No fire design, class 4 steel sections, or seismic ductile detailing.
+- Concrete is uncracked unless you set `stiffness_factor`, and no initial sway imperfection
+  is added: apply equivalent horizontal loads yourself.
+- `get_capabilities` lists everything under `not_available` and `simplifications`. Read both
+  before promising a check.
+
+## Working with the other Hilir apps
+
+You carry the data between servers; none of them call each other.
+
+- **Site, terrain and metocean screening**: `hilir-mygis`. It has no soil investigation data.
+- **Drawings**: send the `export_payload` elements to a `ga` drawing in `hilir-cad`.
+- **Quantities and cost**: send the concrete, formwork and steel quantities to `hilir-5mresources`.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
+  natively (folder name = `name`; the `description` decides when it loads).
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
+  HTTP, credential in the connector's auth header), and paste this skill's body into the
+  agent's **Instructions** (or a Topic) as operating guidance.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
+  URL and credential in the client's MCP/connector settings where supported, and paste
+  this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
+  client has no MCP support, paste the body and call the same JSON-RPC `tools/call`
+  shapes by hand — the workflows above still apply.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives
+  only in the client's MCP header/connector configuration. If a tool answers 401/403,
+  the credential or its scope is wrong — ask the human; do not retry with a guessed key.

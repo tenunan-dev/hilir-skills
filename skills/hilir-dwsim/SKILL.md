@@ -1,5 +1,5 @@
 ---
-name: dwsim-mcp
+name: hilir-dwsim
 description: Run chemical process simulation through the HILIR DWSIM MCP server (dwsim.hilir.app) — build and solve steady-state and dynamic flowsheets (streams, 45 unit operations, reactions, PID control), mass/energy balances, pump curves with NPSHr, pipe hydraulics, shell-and-tube heat-exchanger rating, distillation screening, scenario sweeps and dynamics/PID-tuning studies. Use it whenever the user asks to simulate, model, flash, distil, compress, pump, heat or size a chemical process; asks for flowsheet results such as flows, duties, temperatures, pressures, pump head/NPSH or pipe pressure drop; asks for a dynamic response, PID tuning or interlock study; or asks why a flowsheet does not solve. Do NOT use it for drawings — PFDs, P&IDs, plot plans and isometrics belong to JELAS CAD (DWSIM renders a topology PNG only) — or for electrical studies (Thunderbolt owns the SLD, load-flow and short circuit).
 ---
 
@@ -217,7 +217,7 @@ key carries the scope) — ask the human, don't retry.
   `solid_create` vessel shells; DWSIM has no drawing surface of its own.
 - **Thunderbolt** owns the electrical side (SLD, load-flow, short circuit, arc flash) —
   no overlap with DWSIM.
-- **hilir-resources** estimates take quantities via the CAD MTO, which should already
+- **hilir-5mresources** estimates take quantities via the CAD MTO, which should already
   reflect DWSIM-derived sizes.
 
 ## Using this skill in any client

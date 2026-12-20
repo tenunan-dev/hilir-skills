@@ -1,5 +1,5 @@
 ---
-name: techlib-mcp
+name: hilir-techlib
 description: Search and read the HILIR Technology Library through its MCP server (techlib-api.hilir.app) — 32 tools over a curated catalogue of public sources on oil, gas, petrochemical and energy technology: technology cards, cost and performance figures with basis, vendors and equipment, product catalogues with printed specs, process drawings, engineering materials, plants/projects, source documents, standards and a glossary. Use it when the user asks what technology options exist for X and how mature they are, what X costs or how efficient it is, who supplies X, what a model line prints for X, whether a PFD/P&ID exists for X, what material properties suit X, what an equipment class can do, which plants use X, what a standard or acronym means, or for citable sources on an energy topic. Do NOT use it for drawing generation (JELAS CAD / hilir-cad), process simulation (DWSIM / dwsim-mcp), electrical studies (Thunderbolt / hilir-thunderbolt), Malaysian site facts (mygis-mcp) or man-hour and cost norms (resources-mcp).
 ---
 

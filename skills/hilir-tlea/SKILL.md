@@ -1,5 +1,5 @@
 ---
-name: tlea-mcp
+name: hilir-tlea
 description: Use the Technology Library East Asia (TLEA) MCP server — 9 read-only tools (search, resolve, get_entity, get_entities, list_records, facets, stats, list_gaps, list_terms) over a curated East Asian energy-technology evidence base with zh/ja/ko termbase resolution. Covers the stateless connection (plain POST, no session id), authentication (Access JWT or estate key with catalog:read), the per-kind filter contract, CJK query strategy, and the edge gotchas (Cloudflare 1010 on python-urllib, 421 host allow-list, trailing slash). Use when asked to query TLEA, tlea.hilir.app, tlea-api.hilir.app or the hilir-tlea plugin, or to find East Asian energy technology records, standards, vendors, projects or documents.
 ---
 

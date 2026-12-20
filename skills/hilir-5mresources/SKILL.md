@@ -1,6 +1,6 @@
 ---
-name: resources-mcp
-description: Use the 5M Resources MCP server (resources.hilir.app) to resource-load an EPC schedule with traceable numbers. 51 tools over man-hour norms, cost rates, escalation indices, raw facts, labour/material/equipment prices and benchmarks (read counts from get_catalog_info). It answers "man-hours, crew, plant, duration, cost" with sourced figures plus a seal, builds P6/MSP schedule XML from norms, escalates rates with a named index, writes a Basis of Estimate, and records actuals for calibration. Covers the stateless handshake, Access auth and per-tool scopes, exact-match filter vocabulary, source basis and citation rules, restricted-licence publication gate, the product rules (never invent/convert/escalate silently), and routing to atur/mygis/techlib for work outside its domain. Use for 5M Resources, resources.hilir.app, or to find norms, cost rates, escalation factors, raw tender facts, consumption quantities, or build estimates/schedules/BoE for construction and process-industry projects.
+name: hilir-5mresources
+description: Use the 5M Resources MCP server (resources.hilir.app) to resource-load an EPC schedule with traceable numbers. 51 tools over man-hour norms, cost rates, escalation indices, raw facts, labour/material/equipment prices and benchmarks, searchable by words and by meaning in English or Malay. It answers "man-hours, crew, plant, duration, cost" with sourced figures plus a seal, builds P6/MSP schedule XML from norms, escalates rates with a named index, writes a Basis of Estimate, and records actuals for calibration. Covers Access auth and scopes, exact-match filters, citation rules, the restricted-licence publication gate, the product rules (never invent/convert/escalate silently), and routing to atur/mygis/techlib. Use for 5M Resources, resources.hilir.app, or to find norms, cost rates, escalation factors, raw tender facts, consumption quantities, or build estimates/schedules/BoE for construction and process-industry projects.
 ---
 
 # 5M Resources MCP (resource norms)
@@ -29,9 +29,12 @@ values belong in the repo's `data/sources/GAPS.md`, not in an estimate.
   assumptions, seals and the restricted-publication flag into one Markdown document.
 - **A closed learning loop** — `log_actuals` records real outcomes; `get_calibration` / `list_actuals`
   show actual-vs-norm ratios so a norm can be flagged, not silently rewritten.
-- **Traceability for every number** — provenance, status and confidence on every norm, plus **3,155 raw
-  source facts** (`class:'facts'`: 3,128 verbatim RATOL tender observations with item/project/date and 27
-  sourced consumption quantities) for historical inference and comparison.
+- **Traceability for every number** — provenance, status and confidence on every norm, plus about **15,500 raw
+  source facts** (`class:'facts'`) for historical inference and comparison: 12,394 from the J.S. Page pipeline
+  and offshore estimating book (`FACT-PAGE-*`, restricted), 3,128 verbatim RATOL tender observations and 27
+  sourced consumption quantities (counts of 2026-12-20).
+- **Search that understands the question** — `search_catalog` matches words and meaning, so a paraphrase or a
+  Malay query finds English records.
 
 You benefit because figures are sourced, sealed and replayable: an estimate or report can be audited
 instead of guessed. Exact-key vocabularies stop an empty page being mistaken for missing data, and
@@ -105,14 +108,14 @@ deployed service's store, JSONL for stdio). No store ⇒ the tool is absent, not
 | `get_catalog_info` | **Start here.** Version, current year, counts per class/array (**incl. every raw fact**), each class with the **tools that serve it**, the tool map, the rules. No records, small response |
 | `list_classes` | The 13 declared classes (Man … Money, Escalation) with record counts and the **`tools` that serve each** — a 0-record class still names its live tool. Consumption facts count under Material |
 | `list_vocabularies` | **Call before you filter.** Every exact filter value accepted, with counts (`{"class":"money"}`, `{"q":"pipe"}` narrow it); `{"class":"facts"}` gives facts.sources/items/kawasans/years/dates/projects/units/statuses |
-| `search_catalog` | One search across every array, incl. raw source facts (`class:'facts'`); class/status filters; complete `total_matches`, capped page |
-| `get_record` | Full record by id from **any** array, incl. `FACT-MYJRATOL-*` / `FACT-CONS-*`; a miss returns `suggestions`, never an inferred record |
+| `search_catalog` | One search across every array, incl. raw source facts (`class:'facts'`), **by words and by meaning** (see "Search by meaning" below). Needs `q` and/or `class`; filters `class`, `source`, `year`, `place`, `status`; `limit` up to 100 |
+| `get_record` | Full record by id from **any** array, incl. `FACT-PAGE-*` / `FACT-MYJRATOL-*` / `FACT-CONS-*`; a miss returns `suggestions`, never an inferred record |
 | `search_activities` | Norms by keyword/discipline/phase/sector/source/status; pageable (`next_offset: null` = last page) |
 | `get_norm` | Full norm record: crew, output, applicable factors, provenance |
 | `get_cost_norms` | Money unit rates; filter by region/country/**year**/currency/status; paged, max 50 |
 | `list_escalation_indices` | Index list by currency/location; paged; omits `applies_to` — `get_record` on the index for that |
 | `escalate_cost` | Move a Money figure between years through a **named** index (`index_id` required, never auto-picked); returns `index_status` + a seal |
-| `get_cost_baseline` | Stored rates re-expressed at one target year by walking indices — derived and labelled; no index ⇒ unchanged with a note |
+| `get_cost_baseline` | Stored rates re-expressed at one target year by walking indices — derived and labelled; no index ⇒ unchanged with a note. Same rows and order as `get_cost_norms` for the same `q` and filters; paged with `offset`/`limit` |
 | `get_index_series` | Published index series with every printed value by month and the base the publisher prints |
 | `compare_index_periods` | Ratio of two printed values of one named series on one printed base, optionally applied to a value |
 | `get_price_series` | Published monthly material prices by state (CIDB N3C), one series per item and state |
@@ -122,14 +125,14 @@ deployed service's store, JSONL for stdio). No store ⇒ the tool is absent, not
 | `list_procurement_methods` | Procurement methods (traditional, design-build, EPC, EPCM…) and the ICMS cost-group mapping |
 | `get_labour_rates` | Published gross **monthly** wages by occupation, in the source currency — no hours basis stored; hourly is the caller's explicit conversion |
 | `get_material_prices` | Prices per material unit (cement per bag, steel per tonne); **no quantity, no work item** — combine with consumption from your drawings |
-| `get_equipment_rates` | Published machinery/plant hire rates (CIDB N3C by state, JPS BUKOP by region), read from the sources — never invented; `list_equipment` gives the machine vocabulary |
+| `get_equipment_rates` | Published machinery/plant hire rates (CIDB N3C by state, JPS BUKOP by region, and BSEE offshore barges, tugs, dive spreads and ROV in **2014 USD**), read from the sources — never invented, converted or escalated; `list_equipment` gives the machine vocabulary |
 | `get_margins` | Margins class, **zero class records**, but returns `related_benchmarks` — the 7 published `BM-MARG-*` figures (contingency, supervision, maintenance, learning curve) with page citations. Use them via `get_benchmarks`; never invent a percentage |
 | `get_consumption_coefficients` | **27 sourced consumption facts** (`FACT-CONS-*`: kg/m³ cement/sand/aggregate, L/m² bitumen, kg/m² BRC, spacing→count/m); filter by `material`, paged; derived-from-spec values are low confidence. Honest `no_source` when a filter matches nothing |
 | `list_factors` | Productivity/place factor library; place tables carry state/district; `applicable_norms` warns when nobody accepts the factor (fails closed) |
 | `list_sources` / `get_benchmarks` / `recommend_sources` / `compare_sources` | Source registry; top-down benchmarks; precedence chain for a project profile; triangulation view for one norm |
 | `get_source_profile` / `get_source_matrix` | One source measured in full (arrays, counts, years, places, licence mix); the source × array × year × place coverage table |
 | `find_source_for` | Rank sources by measured records for a class/discipline/place/year/unit |
-| `select_norm` | Deterministically choose the best norm by policy (latest / closest_place / highest_confidence…) |
+| `select_norm` | Deterministically choose the best norm: relevance to `q` ranks first, then the policy (`latest` / `closest_place` / `highest_confidence` / `source_pinned`). Read `relevance` and the caveats: `words` or `synonym` means the norm may only mention your activity |
 | `list_trades` / `list_equipment` / `list_wbs_templates` | Crew trade, machine and WBS vocabularies with example norm ids |
 | `map_boq_to_wbs` | Line-level BOQ → WBS by exact/key synonym rules + unit agreement **after synonym normalisation** (`t`/`tonne`/`MT`, `m3`/`m³`/`cum`, `no`/`nos`/`each`, `lm`/`m`, `kgs`/`kg`); each mapped line reports `unit` and `unit_normalised`, every unmatched line a reason; `mapped + unmatched === lines.length` |
 | `verify_seal` | Recompute an estimate from its inputs and compare the seal — prove before you hand over |
@@ -162,7 +165,8 @@ deployed service's store, JSONL for stdio). No store ⇒ the tool is absent, not
 ```
 get_catalog_info          → what exists, where, and the current version/counts
 list_vocabularies         → the exact filter values, before you filter
-search_catalog / search_activities / get_cost_norms   → find the record
+search_catalog            → find the record by words or meaning, any array
+search_activities / get_cost_norms   → find it in one array
 get_record / get_norm     → the full record
 recommend_sources         → precedence chain for the project profile
 estimate_resources        → compute
@@ -174,6 +178,30 @@ import_schedule           → read a real P6/MSP file back and compare
 ```
 
 An unknown id is never guessed: `get_record` returns `suggestions`.
+
+## Search by meaning (`search_catalog`)
+
+`q` is matched two ways at once. Records that contain **every** query word come first; then word and
+synonym matches are combined with the 50 records closest in meaning. Describe the work in plain words, in
+English or Malay: `joining steel pipe ends by welding` finds pipe butt-weld norms.
+
+| Field | How to read it |
+|---|---|
+| `search_mode` | `hybrid` = words and meaning. `keyword_only` = words only; `search_note` says why |
+| `matched_by` | On each result: `keyword`, `vector` (meaning) or `both` |
+| `similarity` | On results found by meaning: 0.80 is the lowest accepted |
+| `total_matches`, `keyword_matches`, `vector_matches` | Counts behind the page. `order` explains the ranking used |
+
+- **On `keyword_only`, try the same call once more.** Meaning search gives up after 3 seconds, so the first
+  query after a quiet spell can fall back to words; the repeat usually comes back `hybrid`. If it does not,
+  use the results and say the search was by words only.
+- **Similarity is not evidence.** A `vector` hit is a candidate. Open it with `get_record` and check the
+  activity, unit, place and source before using its number.
+- **`total_matches` is not the number of relevant records.** Synonyms widen it to thousands. Read the top of
+  the page, then narrow with `class`, `source`, `place` or `year`.
+- **Filters stay exact**, and apply to both kinds of match. Only `q` understands meaning.
+- **Only `search_catalog` searches by meaning.** `search_activities`, `get_cost_norms` and the other tools
+  match words and synonyms. Find the id here first, then use them.
 
 ## Filter honesty — the most common failure mode
 
@@ -215,7 +243,8 @@ the returned page is capped.
 | `isError: true` naming a scope | same, from inside a tool (route cannot gate per tool) |
 | Empty search/filter page | usually a guessed vocabulary key — check `list_vocabularies` |
 | `503` on actuals write | no actuals store configured — fail closed, nothing was recorded |
-| `503` / Cloudflare error `1102` on any tool | the Worker ran out of memory (Cloudflare Workers allow 128 MiB per isolate). Since 2026-12-07 each call loads only the data its tool needs, so this should not happen: retry once, and if it repeats, report it with the tool name as a server bug — do not invent the answer |
+| `search_mode: keyword_only` | meaning search timed out or is still loading — the answer is valid but by words only; retry once |
+| `502 origin_unavailable` | the data server is restarting or down. Wait about 15 seconds and retry once; if it repeats, report it — do not invent the answer |
 
 ## When the MCP layer is unavailable
 
@@ -232,7 +261,7 @@ Endpoints mirror the tools: `/norms` (+`/{id}`), `/cost-norms`, `/escalation-ind
 `POST /escalate`, `/cost-baseline`, `/material-prices`, `/labour-rates`, `/factors`,
 `/sources`, `/benchmarks`, `/wbs`, `POST /estimate`, `POST /verify` (409 = seal mismatch),
 `POST /export/schedule`, `GET`/`POST /contributions`, `GET`/`POST /actuals`, `/whoami`.
-For offline work, `GET /download/catalog.sqlite` (and the six JSON chunks) serve the whole
+For offline work, `GET /download/catalog.sqlite` (and the `catalog*.json` files) serve the whole
 catalog under `catalog:read` — the MCP server itself does not read that file.
 
 **Credential hygiene.** The `Bearer`/`x-api-key` header above goes only to

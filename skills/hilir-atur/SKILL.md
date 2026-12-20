@@ -1,5 +1,5 @@
 ---
-name: atur
+name: hilir-atur
 description: Use the hilir Atur MCP server (atur.hilir.app) — project planner and schedule record: CPM (dates, float, critical path), DCMA 14-point health, Monte Carlo risk (P50/P80), earned value/S-curve, delay/EOT analysis, look-ahead, BOQ reconciliation, Malaysian calendar, append-only revisions, signed baselines and progress. Use when asked to build or check a schedule, baseline a programme, assess float/health, run P80 risk, report earned value, record weekly progress, analyse a delay or EOT, reconcile a BOQ, clear a test project, or hand someone a Gantt/report PDF.
 ---
 
