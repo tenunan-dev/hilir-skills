@@ -33,6 +33,24 @@ tenant/agent. Never invent another user's id, and never read across users/projec
 Error shape: tools return `{"error","code","status"}` rather than raising — read the
 message and fix the argument; do not retry unchanged.
 
+## Write rules
+
+- **Use exact argument names.** Direct tools take JSON strings (`data_json`, `rows_json`,
+  `nodes_json`, `edges_json`); sending `data` or `nodes` to a direct tool is an error.
+- **`batch_write` args use the direct tool's names**, and also accept plain `data`,
+  `nodes`, `edges`, `tags` and `linked_tags`. Give one form, not both. An unknown name is
+  an error that names the operation index, and the whole batch rolls back. Example:
+  `[{"op":"record_upsert","args":{"record_type":"log","record_key":"L-1","data":{"log_id":"L-1"}}}]`
+- **`memory_save_fact`** takes the text in `content`; `fact` also works (not both).
+- **Empty values:** `null` or `''` means no value in an optional date, datetime, number,
+  boolean or choice column, and clears a stored value on update. Required columns must be
+  inside the data, including `session_id` when the schema has that column.
+- **What is kept:** on an existing record without a schema, omitted data, `status` and
+  `summary_text` stay as stored; an update without `status` keeps the status. To empty a
+  record on purpose, use `mode='supersede'` with `{}` (the old version stays in history).
+- **Recall hint:** if `memory_recall` returns `run_state_excluded` and a `hint`, matching
+  run-state records were left out — repeat with `include_run_state=true`.
+
 ## The four storage primitives — pick by what you are keeping
 
 1. **Pinned working memory** — compact blocks (`preferences`, `study_scope`,
