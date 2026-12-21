@@ -1,6 +1,6 @@
 ---
 name: hilir-mygis
-description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 38 read-only tools over free/open and official data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays/land context, terrain/EEZ bathymetry, routing, static/satellite maps with Wayback history, 44 self-hosted snapshot layers (including 16 Sarawak internal, offline OSM-roads and OSM-POIs fallbacks), Malaysia historical weather/2–100 yr storm extremes/tropical cyclones/tides & coastal storm surge, offshore wave climate/ocean currents/WOA23 water-column & seabed/cable route profiling, the construction-site lens and site_report. Use when asked for any Malaysia location, engineering site, climate/storm, coastal tide/surge, or offshore metocean/seabed question.
+description: Use the mygis Malaysia GIS MCP server (mygis.hilir.app) — 40 read-only tools over free/open and official data: worldwide geocoding/reverse geocoding, Malaysia admin/cadastral chain, land cover/use, forest and Sarawak overlays/land context, terrain/EEZ bathymetry, road routing, worldwide sea routes/ports/door-to-door shipping days, static/satellite maps with Wayback history, 44 self-hosted snapshot layers (including 16 Sarawak internal, offline OSM-roads and OSM-POIs fallbacks), Malaysia historical weather/2–100 yr storm extremes/tropical cyclones/tides & coastal storm surge, offshore wave climate/ocean currents/WOA23 water-column & seabed/cable route profiling, the construction-site lens and site_report. Use when asked for any Malaysia location, engineering site, climate/storm, coastal tide/surge, or offshore metocean/seabed question.
 ---
 
 # mygis MCP (Malaysia GIS & Metocean)
@@ -67,7 +67,7 @@ Credential rules that were deliberately settled and must not be "simplified":
 - Scripted probes against hilir hosts must send a real User-Agent — Cloudflare answers
   library-default `python-urllib` fingerprints with error 1010 (curl is fine).
 
-## The 38 tools, by what you're actually doing
+## The 40 tools, by what you're actually doing
 
 **LOCATE** — `geocode` name/address → coordinates **worldwide** (MyGeoName first for Malaysia,
 Nominatim for the rest; optional `country_code`); `reverse_geocode` coordinates → address
@@ -214,8 +214,18 @@ Wayback releases (2014→today) carry imagery at the point + a tile template.
 **MEASURE & ROUTE** — `measure` exact geodesic distance/path length, or area (m², ha) +
 perimeter of a closed polygon — use it instead of estimating off pixels; `route` road
 distance/time + geometry (OSRM **car profile only** — fine for planning, not HGV weight/
-height aware); `sea_route` indicative nautical distance between ports + passages crossed
-(MARNET network, coarse); distances without road routing are straight-line unless stated.
+height aware); distances without road routing are straight-line unless stated.
+
+**SHIP** — `port_lookup` World Port Index (3,669 ports, 2017 edition) by name, alias or UN/LOCODE,
+or nearest a point: harbour size/type, rail connection, max vessel length, channel/anchorage/pier
+depth bands in metres (size is physical, not throughput). `sea_route` port-to-port nautical miles
+worldwide over a global lane graph, the canals/straits used, and sailing days for a `vessel_type`
+or `speed_kn` (low/typical/high, + sea margin, + Suez/Panama allowances; no port time). `avoid`
+reroutes: `['suez']` or `['bab_el_mandeb']` → Cape of Good Hope, `['panama']`. `shipping_estimate`
+door-to-door for an inland city/site: picks the port, adds road (OSRM, truck = car × 1.25, 10 h/day)
+or rail (labelled ESTIMATE, no rail router), port dwell, weekly sailing wait, sea days — every leg
+a low/typical/high range — and says when road all the way is faster. Ocean legs are within ~5% of
+published tables; short regional legs can be overstated — read `warnings`.
 
 **AGGREGATE & STATUS** — `site_report` one call = the whole point recon, grouped the way a
 decision maker reads it (land planning, tenure, safety/environment, terrain/imagery,
