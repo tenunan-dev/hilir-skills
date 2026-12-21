@@ -69,7 +69,7 @@ log_actuals ◀──────── calibration_export
 | Tool | Scope | What it does |
 |---|---|---|
 | `whoami`, `get_capabilities` | — | identity; the exact planner/data boundary and what is not implemented |
-| `calendar_get` | read | Malaysian working calendar: state weekend rule, holidays by confidence, monsoon/earthwork windows |
+| `calendar_get` | read | Malaysian working calendar: state weekend rule, every state's holidays 2026–2038 by confidence with replacement days, monsoon/earthwork windows |
 | `localisation_lookup` | read | approval lead-time ranges (DOE, BOMBA, TNB, councils) with basis and `as_of` |
 | `project_create`\* | write | create a project; `test: true` marks a throwaway one (the only kind `project_purge` removes) |
 | `project_list`, `project_open` | read | projects (archived ones too with `include_archived: true`); a revision's full document + baseline + delays + progress history |
@@ -214,8 +214,9 @@ mandatory when a baseline exists; the old one is superseded, never edited.
 - `preview` writes nothing. Report `written: true` and the `revision` number only when they appear.
 - A skipped progress line is a finding: report the task id and reason.
 - `schedule_health` `na` is not a pass; say which data is missing.
-- Calendar data carries confidence: fixed-date federal holidays are gazetted, lunar/Islamic dates
-  are **estimated** until the gazette. Quote the confidence and the verify note when a date matters.
+- Calendar data carries confidence: 2026 is **gazetted**, 2027 is **published** (the JPM list, not yet
+  gazetted; `subject_to_change` marks moon-sighting dates), 2028–2038 is **estimated**. Replacement
+  days carry `replacement_for`. Quote the confidence and the verify note when a date matters.
 - Analysis is bound to a revision; quoting it against another revision is a misquote.
 - If `audit_log` does not show a write, it did not happen through atur.
 
