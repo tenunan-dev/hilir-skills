@@ -45,7 +45,7 @@ hold superseded material and are not skills.
 | `skills/hilir-ruang` | Temporary agent worktable: space codes, file write/patch/read/revert/chunked transfer; 72 h retention (12 tools) | `ruang.hilir.app/mcp` | `hilir-ruang` |
 | `skills/hilir-neqsim` | Upstream thermodynamics: flashes, phase envelopes, PVT/hydrate, process/dynamics, pipelines, API 521 relief/blowdown, flare networks (59 active tools, Equinor NeqSim 3.30.0) | `neqsim.hilir.app/mcp` | `hilir-neqsim` |
 | `skills/hilir-cfd` | Gas dispersion and room ventilation by CFD: LFL and half-LFL clouds, detector points, pictures, report; EXPERIMENTAL (15 tools) | `cfd.hilir.app/mcp` | `hilir-openfoam` (GitHub: `hilir-cfd`) |
-| `skills/hilir-struktur` | Structural analysis and Eurocode checks: frames, slabs, foundations, earthquake, wind, marine, bridges, offshore (61 tools) | `struktur.hilir.app/mcp` | `hilir-struktur` |
+| `skills/hilir-struktur` | Structural analysis and Eurocode checks: frames, slabs, foundations, earthquake, pushover, wind, marine, bridges, offshore, rebar schedules, drainage and earthworks (69 tools) | `struktur.hilir.app/mcp` | `hilir-struktur` |
 
 Tool counts are the live `tools/list` counts at the last audit (2026-12-20) — see
 `mcp-audit.md`. Every skill names its tools exactly; when count and list disagree,

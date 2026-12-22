@@ -1,6 +1,6 @@
 ---
 name: hilir-struktur
-description: Analyse structures and run Eurocode design checks through the HILIR Struktur MCP server (struktur.hilir.app) — 61 tools for 3D frames, slabs and walls; concrete, steel, joint, cable, crack and deflection checks; footings, piles, retaining walls, sheet piles and slopes; earthquake and dynamic wind; staged construction; jetties, berths, breakwaters and caissons; road and cable bridges with traffic and prestress; and offshore jackets, gravity bases and floaters. Use when the user asks to analyse or size a beam, column, slab, frame, building, foundation, retaining wall, bridge, jetty, seawall, jacket, flare stack or floater, check a member or connection to Eurocode, generate load combinations, or produce a structural calculation sheet.
+description: Analyse structures and run Eurocode design checks through the HILIR Struktur MCP server (struktur.hilir.app) — 69 tools for 3D frames, slabs and walls; concrete, steel, joint, cable, crack and deflection checks; footings, piles, retaining walls and slopes; earthquake, pushover and dynamic wind; road and cable bridges; jetties, breakwaters and offshore jackets and floaters; bar bending schedules; and sewers, pump stations, storm drains, detention, culverts and earthworks to Malaysian guides. Use when the user asks to analyse or size a structure, foundation, bridge, jetty, jacket or floater, check a member or connection to Eurocode, schedule rebar, size a sewer, drain, OSD tank or culvert, compute cut and fill, or produce a calculation sheet.
 ---
 
 # HILIR Struktur — structural analysis and Eurocode checks over MCP
@@ -9,8 +9,12 @@ description: Analyse structures and run Eurocode design checks through the HILIR
 NORSOK, API and ABS rules offshore. Models are stored as projects with numbered revisions,
 and every analysis and check is kept as a record with hashes.
 
-The code basis is the **EN recommended values**. The Malaysian National Annex is not
-loaded, so **no result is a statement of compliance with MS EN**. Say so with the answer.
+The default code basis is the **EN recommended values** (`en-recommended`). The pack
+**`ms-na`**, chosen in `project_create` with `code_pack`, holds the Malaysian National Annex
+values that were found (MS EN 1990, 1992-1-1 and 1993-1-1, read from SCIA's annex pages, not
+the annexes): expressions 6.10a and 6.10b, alpha_cc 0.85, wind psi0 0.5. Elsewhere it keeps EN
+values, and `code_pack_info` says which. **No result is a statement of compliance with MS EN**:
+say so with the answer.
 
 ## Connect
 
@@ -63,8 +67,13 @@ before the larger tools: the descriptions in `tools/list` are shortened.
 | Jacket | `jacket_generate` → `wave_loads_generate` → `combinations_generate` with rules `norsok` → `analysis_run` nonlinear → `tubular_member_check`, `tubular_joint_check`, `offshore_pile_check`; `jacket_fatigue_check` separately |
 | Floater | No model: `floater_stability` → `floater_mooring_check` without loads → `floater_motions` with that record → `floater_mooring_check` with loads and offsets |
 | Gravity base | `floater_motions` with `fixed` for wave forces → `gravity_platform_check` |
+| Pushover | plane steel frame in the model → `pushover_analysis` with `gravity` cases held and `lateral` cases pushed |
+| Rebar take-off | `bar_schedule` (BS 8666 shape codes) → masses to `hilir-5mresources` |
+| Sewerage | `sewer_design` (MSIG) for the network → `pump_station_design` for a pumping station and rising main |
+| Stormwater | `storm_drain_check` (MSMA IDF and rational method) → `osd_design` for on-site detention → `culvert_check` (HDS-5) at crossings |
+| Earthworks | `earthworks_volume` between surveyed ground and a platform or design surface |
 
-## The 61 tools
+## The 69 tools
 
 - **Discovery (3):** `get_capabilities`, `get_model_schema`, `code_pack_info`
 - **Projects (5):** `project_create`, `project_list`, `project_open`, `project_archive`
@@ -90,6 +99,9 @@ before the larger tools: the descriptions in `tools/list` are shortened.
 - **Offshore (9):** `tubular_member_check`, `tubular_joint_check`, `offshore_pile_check`,
   `jacket_fatigue_check`, `fatigue_check` (one steel detail of any structure),
   `gravity_platform_check`, `floater_stability`, `floater_motions`, `floater_mooring_check`
+- **Pushover and rebar (2):** `pushover_analysis`, `bar_schedule`
+- **Drainage and earthworks (6):** `sewer_design`, `pump_station_design`, `storm_drain_check`,
+  `osd_design`, `culvert_check`, `earthworks_volume`
 
 Trust `tools/list` over this list when they disagree.
 
@@ -113,6 +125,18 @@ Always pass on `not_checked`, `outside_scope`, `assumptions` and the code pack b
   and special vehicles come from the user's investigations or the authority: ask. If you used
   `wave_conditions` in place of a metocean study, say so.
 - **Concrete checks need `cover`**, and effective length factors are yours to choose.
+- **Preloaded bolts:** `connection_check` takes `preload` for a `fin_plate` or `end_plate` with
+  8.8 or 10.9 bolts. Category B (no slip in service) needs service loads too; category C is no
+  slip at the ultimate limit state. Ask for the friction class, or a tested slip factor, and the
+  hole type: never assume them. Only normal round holes are covered, and laps, splices and
+  column bases take no preload.
+- **Drainage inputs are the designer's:** population equivalent, runoff coefficients, the
+  rainfall station (or its IDF constants), region and terrain for OSD, and every level. Levels
+  come from a survey: `earthworks_volume` refuses anything but a ground or lidar survey, and
+  mygis elevation is never good enough. MSIG 2009 values are the default; pass `criteria` for
+  another edition and say which.
+- **Pushover** is for plane steel frames, first order. Pass on its warnings: a hinge above 25%
+  of Npl means the real collapse load is lower.
 - **Waves on members take Hmax, not Hs.**
 - **EN 1997-1 needs three load sets.** Without `include_geo`, the ground checks lack theirs.
 - **`second_order` refuses loads above the elastic critical load.** That is a finding about
@@ -133,8 +157,11 @@ Always pass on `not_checked`, `outside_scope`, `assumptions` and the code pack b
 
 - A design aid: the responsible engineer checks and signs the design.
 - 3,000 nodes, 5,000 members, 800 panels and 250 combinations.
-- Material stays linear: no yielding or cracking during analysis, no pushover and no time
-  history. No fire design, class 4 steel sections, or seismic ductile detailing.
+- Material stays linear in `analysis_run`: no yielding or cracking, no time history. Pushover
+  covers plane steel frames only. No fire design, class 4 steel sections, or seismic ductile detailing.
+- No stiffened or hollow-section steel joints.
+- Drainage: steady peak flows (no surcharge or hydrograph routing), culverts full at the outlet,
+  earthworks without batters.
 - Concrete is uncracked unless you set `stiffness_factor`, and no initial sway imperfection
   is added: apply equivalent horizontal loads yourself.
 - Offshore: fatigue steps regular waves through a linear structure (no wave spectra). Floater
