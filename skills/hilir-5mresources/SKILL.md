@@ -1,6 +1,6 @@
 ---
 name: hilir-5mresources
-description: Use the 5M Resources MCP server (resources.hilir.app) to resource-load an EPC schedule with traceable numbers. 51 tools over man-hour norms, cost rates, escalation indices, raw facts, labour/material/equipment prices and benchmarks, searchable by words and by meaning in English or Malay. It answers "man-hours, crew, plant, duration, cost" with sourced figures plus a seal, builds P6/MSP schedule XML from norms, escalates rates with a named index, writes a Basis of Estimate, and records actuals for calibration. Covers Access auth and scopes, exact-match filters, citation rules, the restricted-licence publication gate, the product rules (never invent/convert/escalate silently), and routing to atur/mygis/techlib. Use for 5M Resources, resources.hilir.app, or to find norms, cost rates, escalation factors, raw tender facts, consumption quantities, or build estimates/schedules/BoE for construction and process-industry projects.
+description: Use the 5M Resources MCP server (resources.hilir.app) to resource-load an EPC schedule with traceable numbers. 52 tools over man-hour norms, cost rates, escalation indices, raw facts, labour/material/equipment prices and benchmarks, searchable by words and by meaning in English or Malay. It answers "man-hours, crew, plant, duration, cost" with sourced figures plus a seal, builds P6/MSP schedule XML from norms, escalates rates with a named index, writes a Basis of Estimate, compares two versions of a BOQ, and records actuals for calibration. Covers Access auth and scopes, exact-match filters, citation rules, the restricted-licence publication gate, the product rules (never invent/convert/escalate silently), and routing to atur/mygis/techlib. Use for 5M Resources, resources.hilir.app, or to find norms, cost rates, escalation factors, raw tender facts, consumption quantities, compare a revised bill of quantities with its baseline, or build estimates/schedules/BoE for construction and process-industry projects.
 ---
 
 # 5M Resources MCP (resource norms)
@@ -94,9 +94,9 @@ curl -fsS "${H[@]}" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{
 curl -fsS "${H[@]}" -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_catalog_info","arguments":{}}}' "$BASE"
 ```
 
-## The 51 tools
+## The 52 tools
 
-**46 always present** — 37 read (`catalog:read`) + 9 compute (`estimate:run`) — plus 5
+**47 always present** — 38 read (`catalog:read`) + 9 compute (`estimate:run`) — plus 5
 store-bound tools (`log_actuals`, `get_calibration`, `list_actuals`, `contribute_norm`,
 `list_contributions`) that appear in `tools/list` **only where their store exists** (the
 deployed service's store, JSONL for stdio). No store ⇒ the tool is absent, not silently broken.
@@ -135,6 +135,7 @@ deployed service's store, JSONL for stdio). No store ⇒ the tool is absent, not
 | `select_norm` | Deterministically choose the best norm: relevance to `q` ranks first, then the policy (`latest` / `closest_place` / `highest_confidence` / `source_pinned`). Read `relevance` and the caveats: `words` or `synonym` means the norm may only mention your activity |
 | `list_trades` / `list_equipment` / `list_wbs_templates` | Crew trade, machine and WBS vocabularies with example norm ids |
 | `map_boq_to_wbs` | Line-level BOQ → WBS by exact/key synonym rules + unit agreement **after synonym normalisation** (`t`/`tonne`/`MT`, `m3`/`m³`/`cum`, `no`/`nos`/`each`, `lm`/`m`, `kgs`/`kg`); each mapped line reports `unit` and `unit_normalised`, every unmatched line a reason; `mapped + unmatched === lines.length` |
+| `compare_boq` | Two versions of a bill → added, removed, changed and unchanged lines, with quantity, rate and amount changes that add up exactly to the difference. Uses only the rates given. Show the `uncertain` matches to a person; never decide them yourself. Each revised line keeps its item code, ready for atur `boq_reconcile` |
 | `verify_seal` | Recompute an estimate from its inputs and compare the seal — prove before you hand over |
 
 ### Compute (`estimate:run`)
@@ -275,7 +276,7 @@ let the owner mint a replacement in hilir Access; do not rotate credentials your
 ## Numbers you must not quote from memory
 
 Counts, versions and statuses change with every ingest. The figures in this skill's
-description were true at writing (51 tools) — always read the
+description were true at writing (52 tools) — always read the
 current truth from `get_catalog_info` / `get_catalog_info.status_mix`, never from memory,
 and never assume an array is approved.
 
