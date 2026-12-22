@@ -5,12 +5,14 @@ update this file in place; do not add dated copies.
 
 **Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20** and **2026-12-23** (twice), below.
 
-## Update 2026-12-23 (second): hilir-struktur 0.8.0
+## Update 2026-12-23 (second): hilir-struktur 0.8.1
 
-- Checked against the server's registry (0.8.0, 69 tools): every tool is named and no name is stale.
+- Checked against the server's registry (0.8.1, 69 tools): every tool is named and no name is stale.
 - Added release 7: `pushover_analysis`, `bar_schedule`, `sewer_design`, `pump_station_design`,
   `storm_drain_check`, `osd_design`, `culvert_check`, `earthworks_volume`; the `ms-na` code pack;
   preloaded bolts in `connection_check`, now released; and the drainage and pushover limits.
+- 0.8.1 replaces 0.8.0, which was never installed: sewer flows of MSIG Volume I (2025) and the
+  `town` input of `osd_design`.
 
 ## Update 2026-12-23: hilir-struktur
 

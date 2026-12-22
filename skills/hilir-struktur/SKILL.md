@@ -133,8 +133,11 @@ Always pass on `not_checked`, `outside_scope`, `assumptions` and the code pack b
 - **Drainage inputs are the designer's:** population equivalent, runoff coefficients, the
   rainfall station (or its IDF constants), region and terrain for OSD, and every level. Levels
   come from a survey: `earthworks_volume` refuses anything but a ground or lidar survey, and
-  mygis elevation is never good enough. MSIG 2009 values are the default; pass `criteria` for
-  another edition and say which.
+  mygis elevation is never good enough. Sewer flows are those of MSIG Volume I (2025): 210 L per
+  person per day and peak constant 3.4. For a design approved on the 2009 edition pass `criteria`
+  with 225 and 4.7, and say which edition was used.
+- **On-site detention:** ask whether the site is in a town of MSMA Table 5.A2 and pass `town`. The
+  smaller discharge and the larger storage govern, so leaving it out can be unsafe.
 - **Pushover** is for plane steel frames, first order. Pass on its warnings: a hinge above 25%
   of Npl means the real collapse load is lower.
 - **Waves on members take Hmax, not Hs.**
