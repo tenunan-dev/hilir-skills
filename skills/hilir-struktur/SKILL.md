@@ -119,6 +119,15 @@ Always pass on `not_checked`, `outside_scope`, `assumptions` and the code pack b
   stability, not a tool fault.
 - **Too many combinations?** Name the ones that matter in `combinations`.
 - **Cables:** use `nonlinear` or `staged`. A modal analysis needs `nonlinear.state`.
+- **Long checks run as jobs.** `jacket_fatigue_check` and `floater_motions` may answer with a
+  `record_id` and status `queued` or `running`. Poll `analysis_status` with it: once the job is
+  done it returns the whole check, with `run: completed` and `status` as the verdict.
+- **Floater panels:** `floater_motions` uses about 700 panels by default, at most 1,500, and at most
+  1,000 with `points` above water (the air gap). Run it again with a different `panels` when a
+  natural period lies near the waves, and report both.
+- **Jacket fatigue** uses the stress concentration factors of DNVGL-RP-C203 (2016) Appendix B and
+  the ABS T curves. Results from before version 0.7.1 (2026-12-20) had uncorrected factors: run
+  them again.
 
 ## Limits — state these honestly
 
@@ -128,6 +137,10 @@ Always pass on `not_checked`, `outside_scope`, `assumptions` and the code pack b
   history. No fire design, class 4 steel sections, or seismic ductile detailing.
 - Concrete is uncracked unless you set `stiffness_factor`, and no initial sway imperfection
   is added: apply equivalent horizontal loads yourself.
+- Offshore: fatigue steps regular waves through a linear structure (no wave spectra). Floater
+  motions are linear, with no slow or mean wave drift: give those forces to
+  `floater_mooring_check` as `loads`. Moorings are static, stability is intact only (for damage,
+  run it again without the flooded space), and gravity bases have no pore pressure build-up.
 - `get_capabilities` lists everything under `not_available` and `simplifications`. Read both
   before promising a check.
 

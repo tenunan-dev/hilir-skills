@@ -3,7 +3,16 @@
 Document of record for MCP-server audits of the skills in this repo. Future audits
 update this file in place; do not add dated copies.
 
-**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, below.
+**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20** and **2026-12-23**, below.
+
+## Update 2026-12-23: hilir-struktur
+
+- Checked against the live server (0.7.1, 61 tools): every tool is named and no name is stale.
+- Added what release 6 taught: long checks run as jobs and are collected with
+  `analysis_status`, panel limits of `floater_motions`, the fatigue basis (DNVGL-RP-C203 2016
+  Appendix B, ABS T curves, results before 0.7.1 to be rerun), and the offshore limits.
+- Preloaded bolts in `connection_check` are being built in `hilir-struktur` and are not live. They
+  stay out of this skill until they are.
 
 ## Update 2026-12-20: names and two new apps
 
