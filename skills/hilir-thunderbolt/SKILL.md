@@ -1,6 +1,6 @@
 ---
 name: hilir-thunderbolt
-description: Electrical power-systems calculation engine over the hilir-thunderbolt MCP server — a single-line-diagram data model with AC load flow, IEC 60909-0 short circuit, cable ampacity and voltage-drop checks, cable selection from the Hi-Essence catalogue, IEC 60255 protection coordination and relay time settings, panel phase balancing, static motor starting, N-1 contingency, IEEE 1584-2018 arc flash, SLD export, and estate project storage (append-only revisions, archive, name-confirmed purge). Use when a task involves buses, transformers, cables, cable sizing, fault levels, voltage drop, breaker or relay settings, panel phase balance, incident energy, or single-line diagrams — and state the study case (3ph/2ph, max/min) with every fault figure.
+description: Electrical power-systems calculation engine over the hilir-thunderbolt MCP server — a single-line-diagram data model with AC load flow, IEC 60909-0 short circuit, cable ampacity and voltage-drop checks, cable selection from five makers' catalogues, IEC 60255 protection coordination and relay time settings, panel phase balancing, static motor starting, N-1 contingency, IEEE 1584-2018 arc flash, SLD export, and estate project storage (append-only revisions, archive, name-confirmed purge). Use when a task involves buses, transformers, cables, cable sizing, fault levels, voltage drop, breaker or relay settings, panel phase balance, incident energy, or single-line diagrams — and state the study case (3ph/2ph, max/min) with every fault figure.
 ---
 
 # hilir-thunderbolt — electrical studies over a network document
@@ -46,7 +46,7 @@ document cannot be solved at all; fix it before paying for a study call.
 | `run_loadflow` | bus voltages, branch loading, losses, violations | Report nothing if `converged:false`. Loading is measured against **derated** ampacity — a cable with no `max_i_ka` is reported `n/a`, never invented. |
 | `run_shortcircuit` | IEC 60909 I_k″, i_p, I_th, S_k″ per bus | State **fault type (3ph/2ph/1ph) and case (max/min) with every figure**. Use max to size switchgear, min to check protection will still operate. |
 | `run_cable_check` | derated ampacity utilisation + voltage drop | A check of the cable you declared; to choose a size use `select_cable`. `null` in a check means "data absent", never "passed". |
-| `select_cable` | smallest Hi-Essence copper size that passes current, voltage drop and short circuit, with the check that decided it and the printed page | One maker only. See "Cable selection specifics" below. |
+| `select_cable` | smallest size in one maker's catalogue that passes current, voltage drop and short circuit, with the check that decided it and the printed page | One maker per call, chosen with `maker`. See "Cable selection specifics" below. |
 | `run_coordination` | series-pair selectivity on IEC 60255 curves | The 0.2 s margin is a **design default, not a standard**. Devices that cannot be evaluated are listed in `unchecked` with the reason — never silently dropped. |
 | `suggest_relay_settings` | smallest time multiplier per upstream device that keeps the margin | `margin_s` is required and comes from the user, as do curve and pickup. Holds for the one fault type and case given. Suggestions only — the document is not changed. |
 | `balance_panel_phases` | phase per single-phase load; imbalance before and after | Takes a **list of loads, not a network**. `before` is `null` unless every load says which phase it is on now. Neutral current and harmonics are not calculated. |
@@ -73,17 +73,33 @@ document cannot be solved at all; fix it before paying for a study call.
 
 ### Cable selection specifics
 
-- Ask the user, never assume: `laying` (`free_air` or `direct_buried`), `clearing_time_s` (up to 5 s), and
-  `armoured` up to 1 kV. A buried cable also needs `soil_resistivity_k_m_per_w` and `depth_m`.
+- Ask which maker the user buys from, and pass it as `maker`. Hi-Essence is used when it is left out:
+
+  | `maker` | Conductor | Cable | `laying` |
+  |---|---|---|---|
+  | `hi_essence` (Malaysia) | copper | 0.6/1 kV XLPE and PVC; XLPE to 33 kV | `free_air`, `direct_buried` |
+  | `universal_cable` (Malaysia) | copper, aluminium | XLPE, 0.6/1 to 33 kV, 132 and 275 kV | `free_air`, `direct_buried` |
+  | `nexans` (UK) | copper, aluminium | XLPE, 6.6 to 33 kV | also `duct` |
+  | `prysmian_au` (Australia) | copper, aluminium | XLPE, 3.3 to 33 kV | also `duct` |
+  | `alfanar` (Saudi Arabia) | copper, aluminium | 0.6/1 kV XLPE and PVC; XLPE from 6.6 to 230 kV | also `duct`, to 33 kV |
+
+- To compare makers, call once for each. Never mix one maker's rating with another's factors.
+- Ask the user, never assume: `laying`, `clearing_time_s` (up to 5 s), and `armoured` up to 1 kV and wherever the maker
+  rates both kinds. A cable in the ground or in a duct has `installation: "buried"` and also needs
+  `soil_resistivity_k_m_per_w` and `depth_m`.
 - Give `device_rating_a` (the breaker or fuse rating) whenever it is known. Without it, overload protection of the
   cable is **not** checked, and the result says so.
-- Copper only, up to 400 mm² and 33 kV. A cable on a wall, in conduit or in a duct is refused, because
-  Hi-Essence publishes no rating for it. Do not substitute the free-air rating; it is too high.
-- Medium voltage needs `x_ohm_per_km` on the cable. The maker does not publish it.
+- A cable on a wall or in conduit is refused, because no maker here publishes a rating for it. Do not substitute the
+  free-air rating; it is too high. A duct rating is for one cable, or one group of three single cores, per duct.
+- Set `x_ohm_per_km` on the cable where the maker prints none: `hi_essence` above 1 kV, and `alfanar` at 0.6/1 kV and
+  above 33 kV.
+- `nexans` soil above 1.5 K·m/W is refused, and its catalogue is a distributor's copy: tell the user to check the result
+  against Nexans' current one.
+- Above 33 kV only the conductor is checked. The metal sheath, its bonding and the charging current are not; say so.
 - Set `grouping_factor` on the cable when other loaded cables run beside it; 1.0 means none do.
 - The network is not changed. After the user agrees, pass `change` to `update_element`, then run the studies again.
-- Relay every entry in `notes` and `sizes_left_out`. Some printed ratings look like misprints: 23 are left out, and
-  three are used with a warning.
+- Relay every entry in `notes` and `sizes_left_out`. Some printed ratings look like misprints:
+  71 are left out over the five makers, and three from Hi-Essence are used with a warning.
 - Quote the maker, document and printed page from `source` with the size.
 
 ### Arc flash specifics
@@ -158,8 +174,8 @@ Use these to keep a document across conversations or to version a study
   missing, min case without `ssc_min_mva`, generator without `rdss_ohm`), fetch
   the data from the user or the datasheet instead of estimating it.
 - The engine will not invent ampacity (`max_i_ka` must come from the datasheet)
-  and does not reproduce IEC current tables. `select_cable` uses one maker's
-  published ratings; do not quote its result for another maker's cable.
+  and does not reproduce IEC current tables. `select_cable` uses the
+  published ratings of the one maker you name; do not quote its result for another maker's cable.
 - Not implemented (do not read into output): harmonics/transients/EMT, N-2,
   dynamic motor starting, fuse melting curves, DC arc flash, DXF. If a task
   needs one of these, say so instead of stretching a study.
