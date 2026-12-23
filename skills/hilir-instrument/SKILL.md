@@ -83,7 +83,7 @@ retry for a different verdict, and do not soften it to a pass.
 | `control_valve_size` | valve | IEC 60534-2-1 liquid/gas Cv & Kv sizing, choked/flashing/cavitation checks, multi-case sizing |
 | `psv_size` | relief | API 520 gas/liquid/steam relief area, API 526 orifice (`D`–`T`), 3% inlet-drop & backpressure checks |
 | `orifice_size` | flow | ISO 5167 orifice / Venturi / ISA 1932 nozzle by `bore`, `dp` or `flow`; permanent loss, turndown |
-| `thermowell_check` | thermowell | ASME PTC 19.3 TW-2016 wake-frequency resonance (incl. Scruton number), steady/fatigue stress & pressure |
+| `thermowell_check` | thermowell | ASME PTC 19.3 TW-2016 wake-frequency resonance (Scruton and Reynolds conditions), steady/fatigue stress & pressure; `fatigue_limit_mpa` is required |
 | `loop_power_check` | loop | 24 VDC 4–20 mA 2-wire loop: resistance, terminal-voltage margin, max one-way cable length |
 | `pid_tune` | loop | FOPDT PI/PID tuning (`simc`, `lambda`, `ziegler_nichols`, `cohen_coon`) in ISA & parallel forms |
 | `sil_verify` | safety | IEC 61508-6 / 61511 PFDavg, RRF, KooN voting, imperfect proof testing, Route 1H SFF/HFT, LOPA target SIL |
@@ -146,7 +146,9 @@ flowcharts, defaults and limits behind the results. It is public and needs no si
 - When someone asks how a number was calculated, where the data comes from, or how far to
   trust it, read that page, answer from it, and give them the link.
 - Put the link in any report that quotes a result.
-- Thermowell results are a first check: the page lists where they differ from ASME PTC 19.3 TW, and two of those differences can make a result look safer than the standard would.
+- `thermowell_check` was corrected in v0.5.0 and matches ASME's published example for a welded well. Results from earlier versions could pass a well that the standard rejects: run them again.
+- It needs `fatigue_limit_mpa`. Ask the user for the value from ASME PTC 19.3 TW Table 6-12.3-1 (material and construction, reduced for temperature); never invent it. Give the real viscosity for a gas, and `tip_thickness_mm` to have the tip checked.
+- Flanged and threaded results are not confirmed against the standard (`mounting_confirmed: false`). Say so, and recommend a full ASME calculation before the well is accepted.
 
 ## Using this skill in any client
 
