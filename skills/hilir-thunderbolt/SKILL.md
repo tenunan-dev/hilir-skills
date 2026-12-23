@@ -1,11 +1,11 @@
 ---
 name: hilir-thunderbolt
-description: Electrical power-systems calculation engine over the hilir-thunderbolt MCP server — a single-line-diagram data model with AC load flow, IEC 60909-0 short circuit, cable ampacity and voltage-drop checks, IEC 60255 protection coordination, static motor starting, N-1 contingency, IEEE 1584-2018 arc flash, SLD export, and estate project storage (append-only revisions, archive, name-confirmed purge). Use when a task involves buses, transformers, cables, fault levels, voltage drop, breaker settings, incident energy, or single-line diagrams — and state the study case (3ph/2ph, max/min) with every fault figure.
+description: Electrical power-systems calculation engine over the hilir-thunderbolt MCP server — a single-line-diagram data model with AC load flow, IEC 60909-0 short circuit, cable ampacity and voltage-drop checks, cable selection from the Hi-Essence catalogue, IEC 60255 protection coordination and relay time settings, panel phase balancing, static motor starting, N-1 contingency, IEEE 1584-2018 arc flash, SLD export, and estate project storage (append-only revisions, archive, name-confirmed purge). Use when a task involves buses, transformers, cables, cable sizing, fault levels, voltage drop, breaker or relay settings, panel phase balance, incident energy, or single-line diagrams — and state the study case (3ph/2ph, max/min) with every fault figure.
 ---
 
 # hilir-thunderbolt — electrical studies over a network document
 
-One MCP server, 32 tools (27 engine + 5 Worker-served project tools). The server
+One MCP server, 35 tools (30 engine + 5 Worker-served project tools). The server
 computes from a network document you author as data; nothing is inferred from a
 picture you did not specify. Call `get_capabilities` first — it lists what is
 implemented, what is deliberately NOT, the refusal conditions, and the unit of
@@ -45,8 +45,11 @@ document cannot be solved at all; fix it before paying for a study call.
 |---|---|---|
 | `run_loadflow` | bus voltages, branch loading, losses, violations | Report nothing if `converged:false`. Loading is measured against **derated** ampacity — a cable with no `max_i_ka` is reported `n/a`, never invented. |
 | `run_shortcircuit` | IEC 60909 I_k″, i_p, I_th, S_k″ per bus | State **fault type (3ph/2ph/1ph) and case (max/min) with every figure**. Use max to size switchgear, min to check protection will still operate. |
-| `run_cable_check` | derated ampacity utilisation + voltage drop | A check, not a catalogue selector — choosing a section needs the manufacturer's tables. `null` in a check means "data absent", never "passed". |
+| `run_cable_check` | derated ampacity utilisation + voltage drop | A check of the cable you declared; to choose a size use `select_cable`. `null` in a check means "data absent", never "passed". |
+| `select_cable` | smallest Hi-Essence copper size that passes current, voltage drop and short circuit, with the check that decided it and the printed page | One maker only. See "Cable selection specifics" below. |
 | `run_coordination` | series-pair selectivity on IEC 60255 curves | The 0.2 s margin is a **design default, not a standard**. Devices that cannot be evaluated are listed in `unchecked` with the reason — never silently dropped. |
+| `suggest_relay_settings` | smallest time multiplier per upstream device that keeps the margin | `margin_s` is required and comes from the user, as do curve and pickup. Holds for the one fault type and case given. Suggestions only — the document is not changed. |
+| `balance_panel_phases` | phase per single-phase load; imbalance before and after | Takes a **list of loads, not a network**. `before` is `null` unless every load says which phase it is on now. Neutral current and harmonics are not calculated. |
 | `run_motor_start` | static locked-rotor voltage dip | **Not a dynamic starting study** — no acceleration, inertia, or time-to-speed. Say so when quoting the dip; the 15 % limit is a usual DOL design target, not a standards claim. |
 | `run_contingency` | N-1 over cables, transformers, optionally sources | Single outages only — N-2 is not implemented. |
 | `run_arc_flash` | IEEE 1584-2018 incident energy + AFB | Needs the breaker document's `arc_flash` block, set through `add_breaker`'s `arc_flash_*` arguments (`configuration`, `gap_mm`, `working_distance_mm`, enclosure `height/width/depth`, optional `clearing_time_s`). Without it the breaker is listed in `skipped`, not computed. Refused for DC and >15 kV. |
@@ -67,6 +70,21 @@ document cannot be solved at all; fix it before paying for a study call.
   κ are null with a note.
 - kA values are **not comparable across transformers** — each bus's figure comes
   from its own voltage factor and topology. Never sum or average fault currents.
+
+### Cable selection specifics
+
+- Ask the user, never assume: `laying` (`free_air` or `direct_buried`), `clearing_time_s` (up to 5 s), and
+  `armoured` up to 1 kV. A buried cable also needs `soil_resistivity_k_m_per_w` and `depth_m`.
+- Give `device_rating_a` (the breaker or fuse rating) whenever it is known. Without it, overload protection of the
+  cable is **not** checked, and the result says so.
+- Copper only, up to 400 mm² and 33 kV. A cable on a wall, in conduit or in a duct is refused, because
+  Hi-Essence publishes no rating for it. Do not substitute the free-air rating; it is too high.
+- Medium voltage needs `x_ohm_per_km` on the cable. The maker does not publish it.
+- Set `grouping_factor` on the cable when other loaded cables run beside it; 1.0 means none do.
+- The network is not changed. After the user agrees, pass `change` to `update_element`, then run the studies again.
+- Relay every entry in `notes` and `sizes_left_out`. Some printed ratings look like misprints: 23 are left out, and
+  three are used with a warning.
+- Quote the maker, document and printed page from `source` with the size.
 
 ### Arc flash specifics
 
@@ -140,24 +158,24 @@ Use these to keep a document across conversations or to version a study
   missing, min case without `ssc_min_mva`, generator without `rdss_ohm`), fetch
   the data from the user or the datasheet instead of estimating it.
 - The engine will not invent ampacity (`max_i_ka` must come from the datasheet)
-  and does not reproduce IEC current tables — do not read cable selection into
-  a cable-check result.
+  and does not reproduce IEC current tables. `select_cable` uses one maker's
+  published ratings; do not quote its result for another maker's cable.
 - Not implemented (do not read into output): harmonics/transients/EMT, N-2,
   dynamic motor starting, fuse melting curves, DC arc flash, DXF. If a task
   needs one of these, say so instead of stretching a study.
-- Out-of-scope on purpose: the engine does not size equipment for you — it
-  checks what you declare. Combine with `hilir-techlib.find_figures` for
+- Out-of-scope on purpose: apart from `select_cable`, the engine does not size
+  equipment for you — it checks what you declare. Combine with `hilir-techlib.find_figures` for
   equipment ratings and cost basis, and `hilir-cad` for drawing deliverables.
 
-## All 32 tools (exact names)
+## All 35 tools (exact names)
 
 - Authoring (stateless — thread the returned `network` into the next call):
   `get_capabilities`, `create_network`, `list_example_networks`, `get_example_network`,
   `get_network_schema`, `add_bus`, `add_source`, `add_transformer`, `add_breaker`,
   `add_cable`, `add_load`, `add_motor`, `remove_element`, `update_element`,
   `apply_changes`, `set_assumptions`, `validate_network`
-- Studies: `run_loadflow`, `run_shortcircuit`, `run_cable_check`, `run_coordination`,
-  `coordination_curves`, `run_motor_start`, `run_contingency`, `run_arc_flash`
+- Studies: `run_loadflow`, `run_shortcircuit`, `run_cable_check`, `select_cable`, `run_coordination`,
+  `coordination_curves`, `suggest_relay_settings`, `balance_panel_phases`, `run_motor_start`, `run_contingency`, `run_arc_flash`
 - Export: `export_diagram`, `export_svg`
 - Project storage (Worker-served, estate store): `project_save`, `project_list`,
   `project_open`, `project_archive`, `project_purge`
