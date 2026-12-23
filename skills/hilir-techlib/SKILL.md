@@ -146,6 +146,16 @@ question is a material property rather than a machine.
 When in doubt call `library_stats` or `taxonomy` first and trust `tools/list` over this
 list.
 
+## How the figures are worked out
+
+<https://www.hilir.app/methods/techlib> explains, for people, the standards or sources, formulas,
+flowcharts, defaults and limits behind the results. It is public and needs no sign-in.
+
+- When someone asks how a number was calculated, where the data comes from, or how far to
+  trust it, read that page, answer from it, and give them the link.
+- Put the link in any report that quotes a result.
+- Figures are quoted from their sources and never calculated. Search order shows how well a record matches, not its quality.
+
 ## Using this skill in any client
 
 This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same

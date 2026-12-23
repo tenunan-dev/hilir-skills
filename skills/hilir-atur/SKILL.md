@@ -232,6 +232,16 @@ Norm catalogues, cost rates, BOQ→WBS rules and file parsing (5M Resources); co
 clause text (Hilir Kontrak); site constraints (mygis); resource levelling and crew histograms;
 correlated risk; weather simulation beyond explicit exclusion windows; legal advice.
 
+## How the figures are worked out
+
+<https://www.hilir.app/methods/atur> explains, for people, the standards or sources, formulas,
+flowcharts, defaults and limits behind the results. It is public and needs no sign-in.
+
+- When someone asks how a number was calculated, where the data comes from, or how far to
+  trust it, read that page, answer from it, and give them the link.
+- Put the link in any report that quotes a result.
+- Two points matter in every report. Calculated dates ignore reported progress: finished work is planned again at full length from the data date. CPLI stays close to 1, so it cannot warn of a missed deadline; use negative float.
+
 ## Using this skill in any client
 
 This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same

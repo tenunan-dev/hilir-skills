@@ -280,6 +280,16 @@ description were true at writing (52 tools) — always read the
 current truth from `get_catalog_info` / `get_catalog_info.status_mix`, never from memory,
 and never assume an array is approved.
 
+## How the figures are worked out
+
+<https://www.hilir.app/methods/resources> explains, for people, the standards or sources, formulas,
+flowcharts, defaults and limits behind the results. It is public and needs no sign-in.
+
+- When someone asks how a number was calculated, where the data comes from, or how far to
+  trust it, read that page, answer from it, and give them the link.
+- Put the link in any report that quotes a result.
+- Except for the Sarawak localities, the site factors are compiled judgement with no published table behind them.
+
 ## Using this skill in any client
 
 This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same

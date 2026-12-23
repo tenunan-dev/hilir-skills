@@ -182,6 +182,16 @@ You carry the data between servers; none of them call each other.
 - **Drawings**: send the `export_payload` elements to a `ga` drawing in `hilir-cad`.
 - **Quantities and cost**: send the concrete, formwork and steel quantities to `hilir-5mresources`.
 
+## How the figures are worked out
+
+<https://www.hilir.app/methods/struktur> explains, for people, the standards or sources, formulas,
+flowcharts, defaults and limits behind the results. It is public and needs no sign-in.
+
+- When someone asks how a number was calculated, where the data comes from, or how far to
+  trust it, read that page, answer from it, and give them the link.
+- Put the link in any report that quotes a result.
+- The default values are the Eurocode recommended ones. The Malaysian set is partly filled and came from secondary sources.
+
 ## Using this skill in any client
 
 This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same

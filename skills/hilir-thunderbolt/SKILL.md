@@ -165,6 +165,16 @@ Use these to keep a document across conversations or to version a study
 Call `get_capabilities` once per session — it lists what is implemented, what is refused
 by design, and the units. Trust `tools/list` over this list when they disagree.
 
+## How the figures are worked out
+
+<https://www.hilir.app/methods/thunderbolt> explains, for people, the standards or sources, formulas,
+flowcharts, defaults and limits behind the results. It is public and needs no sign-in.
+
+- When someone asks how a number was calculated, where the data comes from, or how far to
+  trust it, read that page, answer from it, and give them the link.
+- Put the link in any report that quotes a result.
+- Arc-flash clearing time comes from the breaker attached to the bus. An arc on that breaker's supply side is cleared by the next device upstream and takes longer.
+
 ## Using this skill in any client
 
 This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same

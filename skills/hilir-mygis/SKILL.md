@@ -135,8 +135,8 @@ layers) from the **Overseas** panel
 (`overseas`: Canada — StatCan boundaries, AAFC ecumene/soils, BCER/AER oil & gas;
 Suriname/regional/global — USGS + GEM). Note: the Malaysia Metocean backend is **not** a
 `layer_query` snapshot — call `weather_history`, `storm_history`, or `tide_and_surge` instead.
-Coverage is per layer: Malaysia zoning/brownfield/lots are Melaka extracts, contours Johor,
-flood/slope Peninsular-wide, telco/drains partial; BCER is British Columbia only; AER is Alberta
+Coverage is per layer: Malaysia zoning/lots are Melaka extracts, brownfield the Sepang area of Selangor, contours Johor,
+flood/slope Peninsular-wide, telco/drains Perak; BCER is British Columbia only; AER is Alberta
 and `access: "internal"` (non-commercial, do not republish). Canada land cover is a raster map overlay
 (`canada_landcover`), not a `layer_query` snapshot — **check a layer's bbox before
 treating an empty result as a finding**. Groups: planning, safety, land-property,
@@ -147,10 +147,13 @@ stops at a size cap returns `truncated: true` and
 carries `elevation_m` — the surveyed 5 m band, not a spot height — plus a contour summary.
 
 **TERRAIN & WATER** — `elevation` DEM at a point (±10 m) with optional profile along
-waypoints (gain/loss/min/max); `seabed_depth` GEBCO value across the full Malaysian EEZ &
+waypoints (gain/loss/min/max). Its vertical datum is mixed or unknown (`elevation_datum`), so never
+use it, or the same height in `site_report` and `construction_site`, for drain, sewer or flood
+levels: those need a site survey. `seabed_depth` GEBCO value across the full Malaysian EEZ &
 offshore South China Sea basins (`0.5–9.5°N, 97.5–121.0°E`; `elevationM` negative = metres
-below sea level; ≈450 m cells, not for navigation). Pair both with `tide_and_surge` for coastal freeboard,
-tidal datums, sea-level rise, and storm surge.
+below sea level; ≈450 m cells, not for navigation). `tide_and_surge` gives tidal datums,
+sea-level rise and storm surge relative to local MSL; do not subtract an `elevation` height from
+them to get freeboard.
 
 **METOCEAN (self-hosted, internal team via MCP `catalog:read`; never on public `/api/layers`)** —
 All 3 tools accept either `location` (matched directly against 205 Malaysian districts, ports,
@@ -181,7 +184,7 @@ terminals & cities plus aliases like `'Port Klang'`, `'PTP'`, `'Samalaju'`, `'KK
 **OFFSHORE METOCEAN & SEABED (Malaysian EEZ `0.5–9.5°N, 97.5–121.0°E`, MCP `catalog:read`)** —
 Accept `location` (e.g. `'Central Luconia'`, `'Gumusut-Kakap'`, `'PM3 CAA'`, `'MTJDA'`, `'Balingian'`,
 `'Baram Delta'`, `'Sabah Trough'`, or Malaysian ports/cities) **or** `lat` + `lon`:
-- `wave_climate`: 48 Open-Meteo Marine 5-yr daily wave hindcast nodes (2022–2026) + 640 Zenodo
+- `wave_climate`: 63 Open-Meteo Marine 5-yr daily wave hindcast nodes (2022–2026) + 640 Zenodo
   24392871 ERA5 100-yr wind-wave environmental contour cells (+ SSP5-8.5 delta). Returns monthly/
   monsoon `Hs`/`Tp`/dir, wind-sea vs swell %, 8-sector rose, marine workability (`Hs < 1.0..3.0 m`),
   screening 1–100 yr `Hs`/`Hmax`, and optional live 7-day forecast (`include_live_forecast: true`).
@@ -323,6 +326,16 @@ instead of an image when the name is ambiguous, so resolve the candidate first.
 - A 503 or an outage across a whole mirror family is possible — `service_status` first.
 - Anything a source answers HTTP 200 with an error body (FMRS stopped) surfaces here as an
   explicit `unknown` verdict — never quietly downgraded to a negative finding.
+
+## How the figures are worked out
+
+<https://www.hilir.app/methods/mygis> explains, for people, the standards or sources, formulas,
+flowcharts, defaults and limits behind the results. It is public and needs no sign-in.
+
+- When someone asks how a number was calculated, where the data comes from, or how far to
+  trust it, read that page, answer from it, and give them the link.
+- Put the link in any report that quotes a result.
+- Distances use a sphere (up to about 0.6% off near Malaysia), whatever the tool text says about exact WGS84. `land_cover_stats` hectares are too high away from the equator (about 1% in Malaysia, 74% at 55° north); its percentages are right.
 
 ## Using this skill in any client
 

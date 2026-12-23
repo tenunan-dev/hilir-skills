@@ -27,6 +27,13 @@ service (`hilir-access`), and Market Intel / WoodMac (`woodmac-mcp`) — those a
 from their own repos and are not agent-skill targets. `archive/` and `local-archive/`
 hold superseded material and are not skills.
 
+## Methods pages
+
+Eleven skills link to a public page that explains how the app works out its figures:
+`https://www.hilir.app/methods/<slug>`. The text is `docs/METHODOLOGY.md` in the app repo.
+CAD, Conteng, Memori and Ruang have none, because they do not produce calculated results of
+this kind. When a method or limit changes, update the book first, then the skill.
+
 ## Current skills (15)
 
 | Folder | Serves | MCP server | App repo |

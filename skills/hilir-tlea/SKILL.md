@@ -1,6 +1,6 @@
 ---
 name: hilir-tlea
-description: Use the Technology Library East Asia (TLEA) MCP server — 9 read-only tools (search, resolve, get_entity, get_entities, list_records, facets, stats, list_gaps, list_terms) over a curated East Asian energy-technology evidence base with zh/ja/ko termbase resolution. Covers the stateless connection (plain POST, no session id), authentication (Access JWT or estate key with catalog:read), the per-kind filter contract, CJK query strategy, and the edge gotchas (Cloudflare 1010 on python-urllib, 421 host allow-list, trailing slash). Use when asked to query TLEA, tlea.hilir.app, tlea-api.hilir.app or the hilir-tlea plugin, or to find East Asian energy technology records, standards, vendors, projects or documents.
+description: Use the Technology Library East Asia (TLEA) MCP server — 9 read-only tools (search, resolve, get_entity, get_entities, list_records, facets, stats, list_gaps, list_terms) over a curated East Asian energy-technology evidence base with zh/ja/ko/vi termbase resolution. Covers the stateless connection (plain POST, no session id), authentication (Access JWT or estate key with catalog:read), the per-kind filter contract, CJK query strategy, and the edge gotchas (Cloudflare 1010 on python-urllib, 421 host allow-list, trailing slash). Use when asked to query TLEA, tlea.hilir.app, tlea-api.hilir.app or the hilir-tlea plugin, or to find East Asian energy technology records, standards, vendors, projects or documents.
 ---
 
 # TLEA MCP (Technology Library East Asia)
@@ -69,7 +69,7 @@ cache** — reconnect and it refreshes. A short description is a stale cache, no
 | `facets()` | Valid filter codes for every kind. **Call first** — a wrong code returns zero rows silently, never an error |
 | `stats()` | Counts by kind, translation coverage, last load — the cheapest check a layer exists at all |
 | `list_gaps(kind?, field?, q?, limit?)` | The content-QA gap queue: which record is missing what, why, and where to look next. The acquisition pass reads this before planning a batch |
-| `list_terms(lang?, q?, limit?)` | The zh-Hans/zh-Hant/ja/ko termbase the resolver uses. Check exact vocabulary here **before composing a CJK query** |
+| `list_terms(lang?, q?, limit?)` | The zh-Hans/zh-Hant/ja/ko/vi termbase the resolver uses. Check exact vocabulary here **before composing a CJK query** |
 
 Eight kinds: `source`, `document`, `technology`, `patent`, `vendor`, `equipment`, `project`,
 `standard`. An unknown kind raises with the valid list — never return "nothing found" for a
@@ -157,10 +157,20 @@ responses; don't echo query text anywhere it could be logged as an error message
 
 `facets` (exact filter codes — call before filtering), `stats` (layer inventory and load
 state), `search` (hybrid keyword+vector; read `matched_by`, never order by `score`),
-`resolve` (termbase translation of a zh/ja/ko query), `list_terms` (the termbase
+`resolve` (termbase translation of a zh/ja/ko/vi query), `list_terms` (the termbase
 vocabulary — check it before composing a CJK query), `list_records` (browse one kind with
 filters; it reports which filters applied vs were ignored), `get_entity` (one record by
 id), `get_entities` (batch, ≤20 ids), `list_gaps` (what is not yet sourced).
+
+## How the figures are worked out
+
+<https://www.hilir.app/methods/tlea> explains, for people, the standards or sources, formulas,
+flowcharts, defaults and limits behind the results. It is public and needs no sign-in.
+
+- When someone asks how a number was calculated, where the data comes from, or how far to
+  trust it, read that page, answer from it, and give them the link.
+- Put the link in any report that quotes a result.
+- Figures are quoted from their sources and never calculated. Search order shows how well a record matches, not its quality.
 
 ## Using this skill in any client
 
