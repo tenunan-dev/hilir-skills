@@ -28,5 +28,9 @@ NeqSim Meta-7 + `runPipeline`, `runWaterHammer`. Golden path: `getCapabilities` 
 - `surge_run`: MOC transient simulation; returns `result_id`, `overall`, per-node pressure/head envelope, metadata. Solves run in a dedicated queued subprocess worker — one at a time, max 2 queued, timeout and memory capped; long calls stream keepalives, so retry only on explicit busy.
 - `surge_results`: stored result by `result_id` (envelope + decimated series; optional node filter / omit series). State the node and initial velocity with any Joukowsky comparison.
 
+## Limits
+
+`runPipeline` is steady-state only: multiphase transient flow assurance (slugging, ramp-up and shutdown) is not modelled by HILIR Process — use a dedicated transient multiphase simulator for those studies. `runWaterHammer` and the local `surge_*` tools cover single-phase liquid transients. Pipeline, water-hammer and surge results are screening calculations, not certified design.
+
 Web UI tab: `https://proc.hilir.app/#hydraulics`. Other groups' tools return `-32601` naming the owning endpoint.
 

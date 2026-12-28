@@ -29,5 +29,5 @@ The credential is an estate key from access.hilir.app or an Access JWT with `aud
 
 ## Limits
 
-Steady releases of methane/propane/hydrogen, neutral atmosphere (class D), flat ground, ≤100 m/s at ambient pressure. High-pressure leaks must be converted to an expanded source first. No toxic gases, fire or explosion. Use the half-LFL cloud for safety distances. Browser viewer tab: `https://proc.hilir.app/#cfd` (Phase 3b placeholder). Other groups' tools return `-32601` naming the owning endpoint.
+Steady releases of methane/propane/hydrogen, neutral atmosphere (class D), flat ground, ≤100 m/s at ambient pressure. High-pressure leaks must be converted to an expanded source first. No toxic gases, fire or explosion; FDS fire/explosion consequence CFD is not implemented. Use the half-LFL cloud for safety distances. Every result is EXPERIMENTAL. Browser viewer tab: `https://proc.hilir.app/#cfd`. Other groups' tools return `-32601` naming the owning endpoint.
 

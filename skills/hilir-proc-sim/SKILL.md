@@ -30,5 +30,5 @@ Scope:    proc-sim:run
 
 - Most study tools take ONE JSON *string* argument; always send units; composition sums to 1. Dot-addressed variables (`HP Sep.gasOutStream.temperature`).
 - Results are engineering screening; state engine 3.30.0, EOS, composition, units and validation verdict. Measured 2026-12-28: NeqSim model/session state is shared across upstream sessions, but do not depend on cross-group IDs. Disabled tools (`runSIL`, `runLOPA`, etc.) and other groups' tools return `-32601`.
-- Web UI viewer tab (Phase 3b): `https://proc.hilir.app/#sizing`.
+- Web UI tab: `https://proc.hilir.app/#sizing`.
 
