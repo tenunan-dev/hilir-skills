@@ -11,8 +11,8 @@ deterministically. Three capability profiles exist — pick the narrowest that f
 
 | Endpoint | Tools | For |
 |---|---|---|
-| `POST /mcp` (full) | 25 | Everything below |
-| `POST /mcp/general` | 20 | Memory/tables/run-state/batch (no graph) |
+| `POST /mcp` (full) | 28 | Everything below |
+| `POST /mcp/general` | 23 | Memory/tables/run-state/batch (no graph) |
 | `POST /mcp/readonly` | 12 | Read/query/trace/audit/diff only |
 
 ## Connect
@@ -73,9 +73,26 @@ message and fix the argument; do not retry unchanged.
    `create|update|supersede`, prop history), `graph_trace` (cycle-safe),
    `graph_query`, `graph_audit` (deterministic completeness), `graph_diff_revisions`.
 
-Atomic multi-type writes: `batch_write`. Cleanup: `memory_forget` (one item),
+Atomic multi-type writes: `batch_write`. Cleanup: `memory_forget` (one item,
+including `item_type: graph_edge` by edge id or `from_tag`/`rel_type`/`to_tag`);
 `memory_forget_bulk(dry_run=true)` **before** any bulk forget, then the real call;
-`memory_purge(confirm_id=item_id)` is the single-row hard delete.
+`memory_purge(confirm_id=item_id)` is the single-row hard delete;
+`project_purge(project_key)` previews per-type counts and, with `dry_run=false` and
+`confirm` equal to the project key, clears that project's notes, facts, blocks, graph
+nodes/edges, records, schemas and audit rows (a specific project key only);
+`record_schema_delete(record_type, confirm=...)` and `table_drop(table_name, confirm=...)`
+remove a schema/table and its rows (a `project_key='*'` schema is owner-global, so its
+records are removed across the owner's projects).
+
+**TTL:** `ttl_days` is visible (`expires_at`) on facts, notes, working-memory blocks
+and graph nodes/edges; unset, `null` or `0` means never expires. Expired items leave
+active recall/graph/block results and appear as expired (`expired`, `expired_edges`,
+`expired_blocks`). Run-state and structured record types reject a positive `ttl_days`.
+
+**Graph edges and audit:** `graph_query` returns edge IDs (`edges`, `edge_count`).
+Forgetting a node reports retired/surviving edge IDs. `graph_audit` scopes drawing
+checks to nodes with a non-empty `drawing_tag`; document-learned drafts are listed in
+`unverified_drafts` and do not fail the drawing audit.
 
 ## Session loop
 
@@ -91,17 +108,19 @@ memory_set_block                → update pinned context so the next session bo
 
 Idle memory is auto-deleted: items unused **>14 days** (facts, documents, blocks,
 graph, ad-hoc tables and their rows) are hard-deleted by the sweeper, as are
-TTL-expired facts. **Strict run-state schemas/records are exempt.** Listing schemas
-does not refresh the clock; `memory_boot` refreshes blocks only. If something must
-survive, put it in a run-state record — and tell the user which store you used.
+TTL-expired facts, notes, blocks and graph nodes/edges. **Strict run-state
+schemas/records are exempt.** Listing schemas does not refresh the clock;
+`memory_boot` refreshes blocks only. If something must survive, put it in a
+run-state record — and tell the user which store you used.
 
-## All 25 tools (exact names)
+## All 28 tools (exact names)
 
 Pinned/facts: `memory_boot`, `memory_set_block`, `memory_save_fact`, `memory_recall`,
-`note_save`, `memory_forget`, `memory_forget_bulk`, `memory_purge`.
-Tables: `table_create`, `table_add_columns`, `table_upsert_rows`, `table_read`.
+`note_save`, `memory_forget`, `memory_forget_bulk`, `memory_purge`, `project_purge`.
+Tables: `table_create`, `table_add_columns`, `table_upsert_rows`, `table_read`,
+`table_drop`.
 Run-state: `record_schema_define`, `record_schema_list`, `record_describe`,
-`record_upsert`, `record_get`, `record_query`, `record_count`.
+`record_schema_delete`, `record_upsert`, `record_get`, `record_query`, `record_count`.
 Cross-type: `batch_write`.
 Graph: `graph_upsert_batch`, `graph_trace`, `graph_query`, `graph_audit`,
 `graph_diff_revisions`.

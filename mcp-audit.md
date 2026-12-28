@@ -3,7 +3,18 @@
 Document of record for MCP-server audits of the skills in this repo. Future audits
 update this file in place; do not add dated copies.
 
-**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20** and **2026-12-23** (twice), below.
+**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, **2026-12-23** (twice) and **2026-12-28**, below.
+
+## Update 2026-12-28: hilir-memori 28 tools (R12–R19)
+
+- Checked against the repo tool registry and live suite: **28** tools on `/mcp`,
+  **23** on `/mcp/general`, **12** on `/mcp/readonly` (was 25 / 20 / 12).
+- Added `project_purge`, `record_schema_delete` and `table_drop`. The skill now covers
+  visible TTL expiry on facts, notes, blocks and graph nodes/edges, direct edge
+  deletion and edge-ID reporting, drawing-scoped `graph_audit` with
+  `unverified_drafts`, unknown-argument rejection, and the updated retention rules.
+- `README.md` table and `skills/hilir-memori/SKILL.md` updated; app-repo mirror is
+  byte-identical.
 
 ## Update 2026-12-23 (second): hilir-struktur 0.8.1
 
