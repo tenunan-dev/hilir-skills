@@ -15,6 +15,11 @@ update this file in place; do not add dated copies.
   `unverified_drafts`, unknown-argument rejection, and the updated retention rules.
 - `README.md` table and `skills/hilir-memori/SKILL.md` updated; app-repo mirror is
   byte-identical.
+- Audited all 28 tool descriptions (each ≤1024 chars) and the served `initialize`
+  instructions against the implementation. They now cover TTL expiry listings, graph
+  edge IDs and cleanup, `project_purge` specific-key confirmation, owner-global
+  schema/table deletion, `record_schema_list` default `'*'` scope, and malformed graph
+  payload 422 shapes; app-repo tests assert these phrases reach clients.
 
 ## Update 2026-12-23 (second): hilir-struktur 0.8.1
 
