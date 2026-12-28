@@ -56,9 +56,9 @@ update this file in place; do not add dated copies.
 
 - **Every skill is now named `hilir-<app>`.** Renamed: `techlib-mcp` → `hilir-techlib`,
   `tlea-mcp` → `hilir-tlea`, `resources-mcp` → `hilir-5mresources`, `mygis-mcp` →
-  `hilir-mygis`, `dwsim-mcp` → `hilir-dwsim`, `atur` → `hilir-atur`, `conteng` →
+  `hilir-mygis`, `dwsim-mcp` → `hilir-proc-flowsheet`, `atur` → `hilir-atur`, `conteng` →
   `hilir-conteng`. The sections below keep the names used on 2026-12-10.
-- **Added** `hilir-cfd` (15 tools, server 0.2.0) and `hilir-struktur` (61 tools, server
+- **Added** `hilir-proc-cfd` (15 tools, server 0.2.0) and `hilir-struktur` (61 tools, server
   0.7.1). Both repos had no skill. Scope is now 15 apps.
 - **Counts changed since 2026-12-10:** conteng 40 → 45, mygis 32 → 38, neqsim 71 → 59
   active. All 15 skills name every tool their connected server offers.
@@ -104,7 +104,7 @@ update this file in place; do not add dated copies.
 | `hilir-instrument` | `instrument.hilir.app/mcp` | 12 | **no skill existed** | ✅ new skill from repo registry + README tool table; refreshed 2026-12-11: 12 tools still exact, added the result envelope, the `initialize` guide, tool annotations and the `cases[]`/`subsystems[]` inheritance rule |
 | `hilir-memori` | `memori.hilir.app/mcp` | 25 | **no skill existed** | ✅ new skill (profiles /mcp 25, /mcp/general 20, /mcp/readonly 12) |
 | `hilir-ruang` | `ruang.hilir.app/mcp` | 12 | **no skill existed** | ✅ new skill (space-code flow, 72 h retention) |
-| `hilir-neqsim` | `neqsim.hilir.app/mcp` | 71 (native) | **no skill existed** | ✅ new skill: discovery-first (`getCapabilities`/`getSchema`/`getExample`/`searchComponents`), key native names exact, remainder enumerated live |
+| `hilir-proc-thermo` | `neqsim.hilir.app/mcp` | 71 (native) | **no skill existed** | ✅ new skill: discovery-first (`getCapabilities`/`getSchema`/`getExample`/`searchComponents`), key native names exact, remainder enumerated live |
 
 **Totals:** 454 tools across the 13 in-scope servers
 (27+40+70+41+32+32+51+32+9+12+25+12+71). The ten live-mounted servers sum to 320;
@@ -149,7 +149,7 @@ Excluded by design (no skill, no audit row): `hilir-landing`, `hilir-access`,
 8. **NeqSim cannot be name-audited like the others**: it is a transparent proxy to
    Equinor's server. The skill therefore hardcodes only the discovery/validation
    and key study names taken from the Worker's own `llms.txt` in
-   `hilir-neqsim/src/index.ts`, and instructs agents to enumerate the rest live.
+   `hilir-proc-thermo/src/index.ts`, and instructs agents to enumerate the rest live.
 9. **Cross-client use**: every skill now ends with the same "Using this skill in
    any client" section (native Agent Skills hosts, Copilot Studio custom
    connector + Instructions, ChatGPT/Gemini/Mistral/DeepSeek/Z.ai via connector

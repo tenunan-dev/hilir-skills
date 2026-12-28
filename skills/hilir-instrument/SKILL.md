@@ -1,11 +1,11 @@
 ---
 name: hilir-instrument
-description: Run instrumentation and control calculations through the HILIR Instrument MCP server (instrument.hilir.app) — control-valve sizing (IEC 60534), PSV sizing (API 520/526), orifice/dP flow (ISO 5167), thermowell wake-frequency checks (ASME PTC 19.3 TW), 24 VDC loop-power budgets, FOPDT PID tuning, SIL/PFDavg verification (IEC 61508/61511), cause-and-effect audits, Gaussian gas-dispersion plumes, ISA-18.2 alarm KPIs, and 4–20 mA scaling (NAMUR NE43). Use whenever the user asks to size a valve, orifice or relief valve, check a thermowell or instrument loop, tune a PID, verify a SIL, audit alarms or a cause-and-effect matrix, scale a 4–20 mA signal, or estimate a gas plume footprint.
+description: Run instrumentation and control calculations through the HILIR Instrument MCP server (instrument.hilir.app) — control-valve sizing (IEC 60534), PSV sizing (API 520/526), orifice/dP flow (ISO 5167), thermowell wake-frequency checks (ASME PTC 19.3 TW), 24 VDC loop-power budgets, FOPDT PID tuning, SIL/PFDavg verification (IEC 61508/61511), cause-and-effect audits, ISA-18.2 alarm KPIs, and 4–20 mA scaling (NAMUR NE43). Use whenever the user asks to size a valve, orifice or relief valve, check a thermowell or instrument loop, tune a PID, verify a SIL, audit alarms or a cause-and-effect matrix, or scale a 4–20 mA signal. Analytical gas dispersion moved to HILIR Process (hilir-proc-safety, https://proc.hilir.app/mcp/safety).
 ---
 
 # HILIR Instrument — instrumentation & control calculators over MCP
 
-`instrument.hilir.app` is a calculation service (12 tools): numbers in, numbers out,
+`instrument.hilir.app` is a calculation service (11 tools): numbers in, numbers out,
 **nothing is stored** — every result is reproducible from its inputs alone. One registry
 feeds three faces over the same tools: the web UI (`/`), REST (`/api/*`), and MCP
 (`/mcp`, Streamable HTTP, stateless — one-shot `initialize` / `tools/list` / `tools/call`
@@ -32,7 +32,7 @@ caller lacking the scope (fix the grant, do not retry); a `503` = the service is
 misconfigured or Access is unreachable (fail-closed, never a fabricated identity).
 
 Discovery (anonymous): `/.well-known/oauth-protected-resource` (RFC 9728). Health:
-`GET /healthz` → `{"status":"ok","tools":12,...}`.
+`GET /healthz` → `{"status":"ok","tools":11,...}`.
 
 ## The loop
 
@@ -68,14 +68,13 @@ case) plus `governing_case`; `psv_size` returns `api526_orifice` and both mm²/i
 areas; `orifice_size` returns `beta`, `discharge_coefficient_c` and permanent loss;
 `thermowell_check` returns `overall_pass` and `checks`; `loop_power_check` returns
 `overall_pass`, `voltage_margin_v` and `max_one_way_cable_m`; `sil_verify` returns
-`pfd_avg`, `rrf`, `achieved_sil`, `arch_max_sil` and `target_met`; `gas_dispersion`
-returns `geojson`, `peak_concentration_ppm` and `max_downwind_distance_m`;
+`pfd_avg`, `rrf`, `achieved_sil`, `arch_max_sil` and `target_met`;
 `cem_audit` returns Markdown/CSV matrices, FAT rows and IEC 61131-3 structured text.
 
 A `status: fail` is a successful call whose answer is that the check fails — do not
 retry for a different verdict, and do not soften it to a pass.
 
-## The 12 tools
+## The 11 tools
 
 | Tool | Module | Use it for |
 |---|---|---|
@@ -88,11 +87,10 @@ retry for a different verdict, and do not soften it to a pass.
 | `pid_tune` | loop | FOPDT PI/PID tuning (`simc`, `lambda`, `ziegler_nichols`, `cohen_coon`) in ISA & parallel forms |
 | `sil_verify` | safety | IEC 61508-6 / 61511 PFDavg, RRF, KooN voting, imperfect proof testing, Route 1H SFF/HFT, LOPA target SIL |
 | `cem_audit` | safety | ESD cause & effect audit: built-in templates, 2D Markdown/CSV grids, FAT, IEC 61131-3 ST and DWSIM export |
-| `gas_dispersion` | safety | Pasquill–Gifford / Briggs continuous gas plume: distances, footprint, WGS84 GeoJSON contours |
 | `alarm_audit` | alarm | ISA-18.2 / EEMUA 191 KPIs: flood rate, priority distribution, bad-actor share, conditioning |
 | `signal_scale` | signal | 4–20 mA ↔ engineering units both ways, % of span, NAMUR NE43 status |
 
-All 12 names above are the server's `tools/list` as of writing; trust `tools/list` /
+All 11 names above are the server's `tools/list` as of writing; trust `tools/list` /
 `instrument_info` over this list when they disagree.
 
 ## Rules that bite
@@ -119,7 +117,7 @@ All 12 names above are the server's `tools/list` as of writing; trust `tools/lis
   value and say which default you left in place.
 - **Pressure datum is in the field name.** `*_bar_a` is absolute and `*_bar_g` is gauge;
   never pass one into the other. Flow units also differ by tool: valve m³/h or kg/h,
-  PSV kg/h, orifice kg/h, dispersion kg/s.
+  PSV kg/h, orifice kg/h.
 
 ## Limits — state these honestly
 
@@ -133,10 +131,9 @@ All 12 names above are the server's `tools/list` as of writing; trust `tools/lis
   `time_constant_tau_s`, `dead_time_theta_s`) — it does not fit step-test data,
   simulate the loop or tune a live controller.
 - No live control-system connection, no loop database, no instrument index — pair with
-  CAD for drawings (`hilir-cad`) and DWSIM for the process side (`hilir-dwsim`).
-- `sil_verify` is the estate's authoritative SIL/LOPA tool (`neqsim:runSIL` and `neqsim:runLOPA` are disabled at the NeqSim gateway). See `docs/CALCULATION-MANUAL.md` for every equation, default, and standard reference.
-- Gas dispersion is a Gaussian screening model (continuous plume, GeoJSON contours),
-  not CFD; it does not model dense-gas, puff, indoor or terrain effects — route 3D flammable obstacle/indoor dispersion to `hilir-cfd` (`cfd.hilir.app`).
+  CAD for drawings (`hilir-cad`) and HILIR Process for the process side (`proc.hilir.app`).
+- `sil_verify` is the estate's authoritative SIL/LOPA tool (`runSIL` and `runLOPA` are disabled in HILIR Process). See `docs/CALCULATION-MANUAL.md` for every equation, default, and standard reference.
+- Analytical gas dispersion moved to HILIR Process Safety (`hilir-proc-safety`, `https://proc.hilir.app/mcp/safety`); 3D flammable dispersion is `hilir-proc-cfd` (`https://proc.hilir.app/mcp/cfd`).
 
 ## How the figures are worked out
 

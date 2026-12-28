@@ -19,7 +19,7 @@ Fix a skill here first, then re-copy it to the app repo — never fork the conte
 
 ## Scope
 
-In scope (16 apps): TechLib, TLEA, 5M Resources, myGIS, Thunderbolt, Atur,
+In scope (22 apps): TechLib, TLEA, 5M Resources, myGIS, Thunderbolt, Atur,
 Instrument, DWSIM, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur, IFC.
 
 Out of scope (no skill here, by design): the landing page (`hilir-landing`), SSO/API-key
@@ -44,14 +44,20 @@ this kind. When a method or limit changes, update the book first, then the skill
 | `skills/hilir-mygis` | Malaysia GIS: geocoding/admin chain, land cover/use, forest/Sarawak, terrain, road routing, worldwide sea routes/ports/shipping days, snapshot layers, metocean and seabed, construction-site lens (40 tools, read-only) | `mygis.hilir.app/mcp` | `mygis-mcp` |
 | `skills/hilir-thunderbolt` | Electrical studies: load flow, IEC 60909 short circuit, cable checks and selection, coordination and relay settings, phase balancing, motor starting, N-1, arc flash, project storage (35 tools) | `thunderbolt.hilir.app/mcp` | `hilir-thunderbolt` |
 | `skills/hilir-atur` | Scheduling: CPM/float, DCMA health, Monte Carlo P50/P80, EVM, delay/EOT, look-ahead, BOQ reconciliation, baselines, Gantt/report PDFs (27 tools) | `atur.hilir.app/mcp` | `hilir-atur` |
-| `skills/hilir-instrument` | I&C calculators: control valves, PSV, orifice, thermowell, loop power, PID tuning, SIL, C&E audit, gas dispersion, alarm KPIs, 4–20 mA/NAMUR (12 tools) | `instrument.hilir.app/mcp` | `hilir-instrument` |
-| `skills/hilir-dwsim` | Process simulation: steady-state + dynamic flowsheets, 45 unit ops, reactions, PID/dynamics, pump curves/NPSHr, HX rating, distillation screening (70 tools) | `dwsim.hilir.app/mcp` | `hilir-dwsim` |
+| `skills/hilir-instrument` | I&C calculators: control valves, PSV, orifice, thermowell, loop power, PID tuning, SIL, C&E audit, alarm KPIs, 4–20 mA/NAMUR (11 tools) | `instrument.hilir.app/mcp` | `hilir-instrument` |
+| `skills/hilir-proc-flowsheet` | HILIR Process Flowsheet: steady-state DWSIM flowsheets, streams, unit ops, DOF, solve/diagnostics, scenarios (35 tools) | `proc.hilir.app/mcp/flowsheet` | `hilir-proc-flowsheet` |
+| `skills/hilir-proc-dynamics` | HILIR Process Dynamics: DWSIM dynamics/PID/CEM + NeqSim runDynamic and Meta-7 (33 tools) | `proc.hilir.app/mcp/dynamics` | `hilir-proc-dynamics` |
+| `skills/hilir-proc-flowsheet-utils` | HILIR Process Flowsheet Utils: DWSIM reactions, graphics/XML, resume helpers (19 tools) | `proc.hilir.app/mcp/flowsheet-utils` | `hilir-proc-flowsheet-utils` |
+| `skills/hilir-proc-thermo` | HILIR Process Thermo: NeqSim flash, phase envelope, property table, PVT, flow assurance, chemistry, standards (17 tools) | `proc.hilir.app/mcp/thermo` | `hilir-proc-thermo` |
+| `skills/hilir-proc-sim` | HILIR Process Sim: NeqSim steady process, equipment/utilities, model/session/state, sweeps, reports (32 tools) | `proc.hilir.app/mcp/sim` | `hilir-proc-sim` |
+| `skills/hilir-proc-safety` | HILIR Process Safety: relief, flare, HAZOP, risk matrix, integrity screening + analytical gas dispersion (20 tools) | `proc.hilir.app/mcp/safety` | `hilir-proc-safety` |
+| `skills/hilir-proc-field` | HILIR Process Field: reservoir material balance and field economics (9 tools) | `proc.hilir.app/mcp/field` | `hilir-proc-field` |
+| `skills/hilir-proc-hydraulics` | HILIR Process Hydraulics: pipeline, water hammer + TSNet/WNTR surge tools (13 tools) | `proc.hilir.app/mcp/hydraulics` | `hilir-proc-hydraulics` |
+| `skills/hilir-proc-cfd` | HILIR Process CFD: OpenFOAM gas dispersion/ventilation screening, EXPERIMENTAL (15 tools) | `proc.hilir.app/mcp/cfd` | `hilir-proc-cfd` |
 | `skills/hilir-cad` | Drawings & solids: PFD/P&ID/plan/GA/plot/iso/SLD, issued A3/A1 sheets, sheet sets, stream table, MTO, DXF/DEXPI/STEP/STL (41 tools) | `cad.hilir.app/mcp` | `hilir-cad` |
 | `skills/hilir-conteng` | Document/drawing markup & creation: mm-precision annotation, redaction, registration, OCR/tables/vector extraction, create/edit PDF-image-DOCX-XLSX-PPTX, Office and PDF conversion, PDF signatures (45 tools) | `conteng.hilir.app/mcp` | `hilir-conteng` |
 | `skills/hilir-memori` | Private agent memory: pinned blocks, typed tables, run-state records, hybrid recall, knowledge graph; TTL expiry, project purge, graph edge cleanup; 14-day idle retention, run-state exempt (28 tools) | `memori.hilir.app/mcp` | `hilir-memori` |
 | `skills/hilir-ruang` | Temporary agent worktable: space codes, file write/patch/read/revert/chunked transfer; 72 h retention (12 tools) | `ruang.hilir.app/mcp` | `hilir-ruang` |
-| `skills/hilir-neqsim` | Upstream thermodynamics: flashes, phase envelopes, PVT/hydrate, process/dynamics, pipelines, API 521 relief/blowdown, flare networks (59 active tools, Equinor NeqSim 3.30.0) | `neqsim.hilir.app/mcp` | `hilir-neqsim` |
-| `skills/hilir-cfd` | Gas dispersion and room ventilation by CFD: LFL and half-LFL clouds, detector points, pictures, report; EXPERIMENTAL (15 tools) | `cfd.hilir.app/mcp` | `hilir-openfoam` (GitHub: `hilir-cfd`) |
 | `skills/hilir-struktur` | Structural analysis and Eurocode checks: frames, slabs, foundations, earthquake, pushover, wind, marine, bridges, offshore, rebar schedules, drainage and earthworks (69 tools) | `struktur.hilir.app/mcp` | `hilir-struktur` |
 | `skills/hilir-ifc` | IFC models: upload and summarise, element and property-set reads, IDS 1.0 checks, volumetric clash detection with selectors and tolerance, IFC4 writing from a JSON plan (11 tools) | `ifc.hilir.app/mcp` | `hilir-ifc` |
 
