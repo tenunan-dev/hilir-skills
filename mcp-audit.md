@@ -5,6 +5,19 @@ update this file in place; do not add dated copies.
 
 **Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, **2026-12-23** (twice) and **2026-12-28**, below.
 
+## Update 2026-12-28 (second): hilir-ifc 0.1.0 — 11 tools
+
+- New skill for `ifc.hilir.app` (scope `ifc:run`), checked against the repo registry and test suite
+  and the live `/mcp` after release: **11** tools — `get_capabilities`, `get_tool_schema`,
+  `model_upload`, `model_list`, `model_summarise`, `model_elements`, `model_export`, `model_delete`,
+  `ids_check`, `clash_check`, `ifc_create`.
+- Engines pinned: ifcopenshell 0.9.0.post1, ifctester 0.9.0, numpy 2.5.5; clash detection is the
+  service's exact mesh-overlap test (IfcClash 0.9.0 trialled and rejected for missing flush coplanar
+  overlaps). Duplex known answers in the skill: IDS 57/57 pass and 56 fail; clash 72 raw at 1 mm
+  (59 with `IfcWall` × `IfcFlowTerminal`; 75 at 0.1 mm); geometry 215 shapes, 26,348 triangles, 3
+  missing geometry. The electrical Duplex model declares FOOT; geometry arrives in metres.
+- `README.md` table and `skills/hilir-ifc/SKILL.md` added; app-repo mirror is byte-identical.
+
 ## Update 2026-12-28: hilir-memori 28 tools (R12–R19)
 
 - Checked against the repo tool registry and live suite: **28** tools on `/mcp`,

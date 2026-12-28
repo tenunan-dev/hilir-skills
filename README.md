@@ -19,8 +19,8 @@ Fix a skill here first, then re-copy it to the app repo — never fork the conte
 
 ## Scope
 
-In scope (15 apps): TechLib, TLEA, 5M Resources, myGIS, Thunderbolt, Atur,
-Instrument, DWSIM, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur.
+In scope (16 apps): TechLib, TLEA, 5M Resources, myGIS, Thunderbolt, Atur,
+Instrument, DWSIM, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur, IFC.
 
 Out of scope (no skill here, by design): the landing page (`hilir-landing`), SSO/API-key
 service (`hilir-access`), and Market Intel / WoodMac (`woodmac-mcp`) — those are run
@@ -29,12 +29,12 @@ hold superseded material and are not skills.
 
 ## Methods pages
 
-Eleven skills link to a public page that explains how the app works out its figures:
+Twelve skills link to a public page that explains how the app works out its figures:
 `https://www.hilir.app/methods/<slug>`. The text is `docs/METHODOLOGY.md` in the app repo.
 CAD, Conteng, Memori and Ruang have none, because they do not produce calculated results of
 this kind. When a method or limit changes, update the book first, then the skill.
 
-## Current skills (15)
+## Current skills (16)
 
 | Folder | Serves | MCP server | App repo |
 |---|---|---|---|
@@ -53,8 +53,9 @@ this kind. When a method or limit changes, update the book first, then the skill
 | `skills/hilir-neqsim` | Upstream thermodynamics: flashes, phase envelopes, PVT/hydrate, process/dynamics, pipelines, API 521 relief/blowdown, flare networks (59 active tools, Equinor NeqSim 3.30.0) | `neqsim.hilir.app/mcp` | `hilir-neqsim` |
 | `skills/hilir-cfd` | Gas dispersion and room ventilation by CFD: LFL and half-LFL clouds, detector points, pictures, report; EXPERIMENTAL (15 tools) | `cfd.hilir.app/mcp` | `hilir-openfoam` (GitHub: `hilir-cfd`) |
 | `skills/hilir-struktur` | Structural analysis and Eurocode checks: frames, slabs, foundations, earthquake, pushover, wind, marine, bridges, offshore, rebar schedules, drainage and earthworks (69 tools) | `struktur.hilir.app/mcp` | `hilir-struktur` |
+| `skills/hilir-ifc` | IFC models: upload and summarise, element and property-set reads, IDS 1.0 checks, volumetric clash detection with selectors and tolerance, IFC4 writing from a JSON plan (11 tools) | `ifc.hilir.app/mcp` | `hilir-ifc` |
 
-Tool counts are the live `tools/list` counts at the last audit (2026-12-20) — see
+Tool counts are the live `tools/list` counts at the last audit (2026-12-28) — see
 `mcp-audit.md`. Every skill names its tools exactly; when count and list disagree,
 `tools/list` wins (each skill says so).
 
