@@ -13,9 +13,14 @@ update this file in place; do not add dated copies.
   supports batches up to 20 ids (technology comparison). Diagram embeddings were added
   and search includes diagrams; evaluation stayed at paraphrase 0.95 / P@5 0.65 / MRR
   0.93, exact 1.00 / 0.64 / 0.96.
-- Copilot Studio / Power Automate connector v2.0.0 mirrors the same four operations
-  (`GetOverview`, `SearchCatalog`, `ListRecords`, `GetRecord`), keeping one agent to
-  four tools. TLEA stays read-only; no `CallMcpTool` wrapper. Mirror
+- Copilot Studio uses the **MCP URL directly**: `https://tlea-api.hilir.app/mcp/`
+  (Streamable HTTP; Tools → Add a tool → New tool → Model Context Protocol) with
+  **API key → Header → `X-API-Key`** (hilir Access estate key, `catalog:read`) or
+  **OAuth 2.0 → Manual** via Access (resource `https://tlea-api.hilir.app`). No
+  JSON/OpenAPI download or upload is needed. The legacy Power Automate connector
+  v2.0.0 still mirrors the four operations (`GetOverview`, `SearchCatalog`,
+  `ListRecords`, `GetRecord`) for existing flows; it is not the recommended path.
+  TLEA stays read-only; no `CallMcpTool` wrapper. Mirror
   `technology-library-east-asia/skills/hilir-tlea/SKILL.md` is byte-identical.
 
 ## Update 2026-12-30: TLEA embeddings and Copilot Studio connector

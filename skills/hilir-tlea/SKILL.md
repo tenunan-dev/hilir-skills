@@ -1,34 +1,40 @@
 ---
 name: hilir-tlea
-description: Use the Technology Library East Asia (TLEA) MCP server or Copilot Studio connector — four read-only tools (overview, search, list, get) over every compiled TLEA data kind (sources, documents, technologies, patents, vendors, equipment, projects, standards, diagrams, specs, chunks, termbase, aliases, gaps) with zh-Hans/zh-Hant/ja/ko/vi termbase resolution and licence labels. Covers stateless MCP, API-key/OAuth access, filters, CJK query strategy, full-record fetches and edge gotchas. Use when asked to query TLEA, tlea.hilir.app, tlea-api.hilir.app or the hilir-tlea plugin, or to find East Asian energy technology records, patents, standards, vendors, projects or documents.
+description: Use the Technology Library East Asia (TLEA) MCP server — four read-only tools (overview, search, list, get) over every compiled TLEA data kind (sources, documents, technologies, patents, vendors, equipment, projects, standards, diagrams, specs, chunks, termbase, aliases, gaps) with zh-Hans/zh-Hant/ja/ko/vi termbase resolution and licence labels. Covers the MCP URL for Copilot Studio (paste the URL, no JSON upload), hilir Access estate key or OAuth 2.0 manual setup, filters, CJK query strategy, full-record fetches and edge gotchas. Use when asked to query TLEA, tlea.hilir.app, tlea-api.hilir.app or the hilir-tlea plugin, or to find East Asian energy technology records, patents, standards, vendors, projects or diagrams.
 ---
 
 # TLEA (Technology Library East Asia)
 
-TLEA is a **read-only** evidence base of East Asian energy technology records. It exposes
-**four high-coverage tools** over MCP (`https://tlea-api.hilir.app/mcp/`) and the same four
-actions over the Copilot Studio / Power Automate REST connector
-(`https://access.hilir.app/connectors/tlea.swagger.json`). There are **no write tools** and
-never should be.
+TLEA is a **read-only** evidence base of East Asian energy technology records. Every agent uses
+one MCP endpoint — `https://tlea-api.hilir.app/mcp/` — exposing **four high-coverage tools**
+(`overview`, `search`, `list`, `get`). For Copilot Studio, paste that URL into the MCP wizard
+(no OpenAPI/JSON file download or upload is needed). There are **no write tools** and never
+should be.
 
 ## Connection
 
+All authentication is **hilir Access** (`https://access.hilir.app`) — there is no separate
+TLEA key or login.
+
 | Surface | Endpoint |
 |---|---|
-| **MCP (all MCP clients)** | `https://tlea-api.hilir.app/mcp/` — stateless Streamable HTTP; use the trailing slash. Send `Authorization: Bearer <JWT or estate key>` (or `x-api-key`); `catalog:read` required. Accept header: `application/json, text/event-stream` (replies are SSE `data:` lines). |
-| **Copilot Studio / Power Automate connector** | `https://access.hilir.app/connectors/tlea.swagger.json` — OpenAPI 2.0 v2.0.0, API Key in `x-api-key`, four actions: `GetOverview`, `SearchCatalog`, `ListRecords`, `GetRecord`. Re-import after connector updates. |
-| **Copilot Studio MCP wizard** | Add an MCP server at `https://tlea-api.hilir.app/mcp/`: Microsoft Copilot harness, Streamable HTTP, OAuth 2.0 manual client in Access with scope `catalog:read` (Authorization URL `https://access.hilir.app/api/auth/oauth2/authorize`, token/refresh URL `https://access.hilir.app/api/auth/oauth2/token`). |
+| **MCP (all clients, incl. Copilot Studio)** | `https://tlea-api.hilir.app/mcp/` — stateless Streamable HTTP; use the trailing slash. Auth: an estate key from `https://access.hilir.app/#keys` with scope `catalog:read`, sent as `Authorization: Bearer <key>` or `X-API-Key: <key>`; or a hilir Access OAuth JWT with `aud` = `https://tlea-api.hilir.app` (or `https://tlea.hilir.app`) and scope `catalog:read`. Accept header: `application/json, text/event-stream` (replies are SSE `data:` lines). |
+| **Copilot Studio — MCP wizard (recommended, no JSON)** | **Tools → Add a tool → New tool → Model Context Protocol** → Server URL `https://tlea-api.hilir.app/mcp/` (Streamable HTTP). Simplest auth: **API key → Header → `X-API-Key`** with your estate key from `https://access.hilir.app/#keys` (no `Bearer` prefix). Alternative: **OAuth 2.0 → Manual** with a client registered in Access (resource `https://tlea-api.hilir.app`, scope `catalog:read`, callback URL shown by the wizard); Authorization URL `https://access.hilir.app/api/auth/oauth2/authorize`, Token URL and Refresh URL `https://access.hilir.app/api/auth/oauth2/token`. |
+| **Discovery metadata** | `https://tlea-api.hilir.app/.well-known/oauth-protected-resource` → resource `https://tlea-api.hilir.app`, authorization server `https://access.hilir.app/api/auth`, scope `catalog:read`. Access has no dynamic client registration, so Copilot uses Manual OAuth (or the API-key header). |
 | **Raw REST (frozen fine-grained API)** | `https://tlea-api.hilir.app/api/v1/*` with `Authorization: Bearer` or `x-api-key`. Also `/api/v1/list`, `/api/v1/get`, `/api/v1/overview`. |
+| **Legacy OpenAPI connector (optional)** | `https://access.hilir.app/connectors/tlea.swagger.json` — OpenAPI 2.0 v2.0.0, `x-api-key`, four actions (`GetOverview`, `SearchCatalog`, `ListRecords`, `GetRecord`). Only for existing Power Automate custom connectors; not needed for Copilot Studio — use the MCP URL above. |
 
 Every tool requires `catalog:read`. Valid credentials without it return 403; missing/expired/
-wrong-audience credentials return 401. Credentials never go in this file or in chat — they live
-only in the client's MCP header or connector connection.
+wrong-audience credentials return 401. Estate keys are verified by hilir Access introspection
+(`catalog:read` is the boundary); OAuth tokens must be issued by Access for TLEA's audience.
+Never paste a real key into this file or into chat — it lives only in the client's MCP
+header/connector connection.
 
 ### MCP recipe (stateless)
 
 ```bash
 BASE="https://tlea-api.hilir.app/mcp/"
-TOKEN="…"   # Access JWT or estate key with catalog:read
+TOKEN="…"   # estate key from access.hilir.app/#keys (catalog:read) or Access OAuth access token
 H=(-H "Authorization: Bearer $TOKEN" -H "accept: application/json, text/event-stream" \
    -H "content-type: application/json")
 curl -fsS "${H[@]}" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "$BASE"
@@ -41,7 +47,7 @@ curl -fsS "${H[@]}" -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{
 |---|---|---|
 | **`overview`** | Catalog orientation in one call: `stats` (counts by kind, translations, licences, restricted, last load), `facets` (exact valid codes), `coverage` (diagrams, chunks, aliases, terms, specs, gaps), `kinds` and `search_kinds` | none |
 | **`search`** | Hybrid keyword + Gemini semantic search across all **9 primary kinds**: source, document, technology, patent, vendor, equipment, project, standard, diagram. Returns `rows` (with `rank`, `matched_by`, labels, snippet), `total`, and `resolution` | `q`, `kind?`, `sector?`, `discipline?`, `region?`, `reuse_level?`, `lang?`, `limit?` (1–100), `offset?` |
-| **`list`** | Structured browse of **any kind**: the 9 primary kinds plus `spec` (equipment specs/figures), `chunk` (document passages), `term` (termbase), `alias` (searchable aliases), `gap` (content-QA gaps). Returns `rows`, `count`, `total`, `offset`, `applied` and `ignored` filters | `kind`, `q?`, `sector?`, `country?`, `status?`, and kind filters through `filters` (REST connector uses flat query params) |
+| **`list`** | Structured browse of **any kind**: the 9 primary kinds plus `spec` (equipment specs/figures), `chunk` (document passages), `term` (termbase), `alias` (searchable aliases), `gap` (content-QA gaps). Returns `rows`, `count`, `total`, `offset`, `applied` and `ignored` filters | `kind`, `q?`, `sector?`, `country?`, `status?`, and kind filters through `filters` (REST uses flat query params) |
 | **`get`** | Fetch **one record or a batch of up to 20 ids** of a kind (primary 9 plus `chunk`). Returns the complete nested record: evidence/sources, equipment specs with basis/`source_url`/claim, patent links, project parties, translated body, aliases. Batch mode returns `{kind, records, missing}` and powers technology comparison | `kind`, `id?` or `ids?` |
 
 ### `list` kinds and filters
@@ -114,9 +120,9 @@ Every row/record carries licence and quality metadata; quote it with any figure:
   normal browser User-Agent, never bare urllib.
 - **`/mcp` vs `/mcp/`**: the edge normalizes `/mcp` → `/mcp/`, but use the trailing slash directly;
   locally FastMCP requires `/mcp/` and only accepts allowed Hosts (`421 Invalid Host header` otherwise).
-- **SSE responses**: MCP responses are `text/event-stream` `data:` lines; Power Automate custom
-  connectors expect JSON, which is why the connector uses four explicit REST actions rather than
-  a generic MCP wrapper.
+- **SSE responses**: MCP responses are `text/event-stream` `data:` lines; use the MCP wizard or
+  an MCP client (the legacy Power Automate connector uses four explicit REST actions because a
+  JSON connector cannot parse SSE).
 - 400 = unknown kind/bad parameter; 401/403 = credential/scope; 503 = database/internal outage.
 
 ## Methods page
@@ -128,13 +134,15 @@ defaults and limits behind TLEA's answers. Link it when explaining figures or tr
 
 - **Claude Code / Claude / GitHub Copilot / ZCode**: reads `SKILL.md` natively (folder name =
   `name`; the description decides when it loads).
-- **Microsoft Copilot Studio — REST connector**: import
-  `https://access.hilir.app/connectors/tlea.swagger.json`, choose API Key and paste the estate
-  key (`x-api-key`). It exposes the four actions `GetOverview`, `SearchCatalog`, `ListRecords`,
-  `GetRecord`. Paste this body into the agent **Instructions** (or a Topic).
-- **Microsoft Copilot Studio — MCP wizard**: add `https://tlea-api.hilir.app/mcp/`
-  (Streamable HTTP, OAuth 2.0 manual, scope `catalog:read`). It exposes the same four tools;
-  four tools is far inside Copilot Studio's 25–30 recommended tool budget.
+- **Microsoft Copilot Studio — MCP wizard (recommended, no JSON)**: **Tools → Add a tool →
+  New tool → Model Context Protocol**; Server URL `https://tlea-api.hilir.app/mcp/`; Streamable
+  HTTP; Authentication **API key → Header → `X-API-Key`** with an estate key from
+  `https://access.hilir.app/#keys` (or OAuth 2.0 → Manual as above). It discovers the four tools
+  `overview`, `search`, `list`, `get` — far inside Copilot Studio's 25–30 recommended tool
+  budget. Paste this skill body into the agent **Instructions** (or a Topic).
+- **Microsoft Copilot Studio — Power Automate connector (legacy, optional)**: only if you
+  already imported `https://access.hilir.app/connectors/tlea.swagger.json` — no new download or
+  JSON upload is needed; use the MCP URL instead.
 - **ChatGPT / Gemini / Mistral / DeepSeek / Z.ai**: put the MCP URL and credential in the client's
   MCP settings where supported; otherwise hand-call the same `tools/call` JSON-RPC shapes or use
   the REST endpoints `/api/v1/overview`, `/api/v1/search`, `/api/v1/list`, `/api/v1/get`.
