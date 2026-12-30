@@ -19,7 +19,7 @@ Fix a skill here first, then re-copy it to the app repo — never fork the conte
 
 ## Scope
 
-In scope (24 skills across the estate): TechLib, TLEA, 5M Resources, myGIS, HILIR Electrical (model, grid, equipment), Atur, Instrument, DWSIM/Process, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur, IFC.
+In scope (25 skills across the estate): TechLib, TLEA, 5M Resources, myGIS, HILIR Electrical (model, grid, equipment), Atur, Instrument, Piping, DWSIM/Process, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur, IFC.
 
 Out of scope (no skill here, by design): the landing page (`hilir-landing`), SSO/API-key
 service (`hilir-access`), and Market Intel / WoodMac (`woodmac-mcp`) — those are run
@@ -28,12 +28,12 @@ hold superseded material and are not skills.
 
 ## Methods pages
 
-Eleven skills link to a public page that explains how the app works out its figures:
+Twelve skills link to a public page that explains how the app works out its figures:
 `https://www.hilir.app/methods/<slug>`. The text is `docs/METHODOLOGY.md` in the app repo.
 CAD, Conteng, Memori and Ruang have none, because they do not produce calculated results of
 this kind. When a method or limit changes, update the book first, then the skill.
 
-## Current skills (24)
+## Current skills (25)
 
 | Folder | Serves | MCP server | App repo |
 |---|---|---|---|
@@ -46,6 +46,7 @@ this kind. When a method or limit changes, update the book first, then the skill
 | `skills/hilir-ele-equipment` | HILIR Electrical equipment: cable check/selection, IEC 60255 coordination, motor start (static/dynamic), IEEE 1584 + Lee arc flash, phase balance (9 tools); workbench `#equipment` tab; compact Copilot profile `ele.hilir.app/mcp/copilot` | `ele.hilir.app/mcp/equipment` | `hilir-ele-equipment` |
 | `skills/hilir-atur` | Scheduling: CPM/float, DCMA health, Monte Carlo P50/P80, EVM, delay/EOT, look-ahead, BOQ reconciliation, baselines, Gantt/report PDFs (27 tools) | `atur.hilir.app/mcp` | `hilir-atur` |
 | `skills/hilir-instrument` | I&C calculators: control valves, PSV, orifice, thermowell, loop power, PID tuning, SIL, C&E audit, alarm KPIs, 4–20 mA/NAMUR (11 tools) | `instrument.hilir.app/mcp` | `hilir-instrument` |
+| `skills/hilir-piping` | Piping calculators: Crane TP-410 line sizing and API RP 14E erosion screening, ASME B31.3 wall thickness and hydrotest, ASTM C680 insulation heat loss and thickness (4 tools); compact Copilot profile `piping.hilir.app/mcp/copilot` | `piping.hilir.app/mcp` | `hilir-piping` |
 | `skills/hilir-proc-flowsheet` | HILIR Process Flowsheet: steady-state DWSIM flowsheets, streams, unit ops, DOF, solve/diagnostics, scenarios (35 tools); compact Copilot profile `proc.hilir.app/mcp/copilot` | `proc.hilir.app/mcp/flowsheet` | `hilir-proc-flowsheet` |
 | `skills/hilir-proc-dynamics` | HILIR Process Dynamics: DWSIM dynamics/PID/CEM + NeqSim runDynamic and Meta-7 (33 tools); compact Copilot profile `proc.hilir.app/mcp/copilot` | `proc.hilir.app/mcp/dynamics` | `hilir-proc-dynamics` |
 | `skills/hilir-proc-flowsheet-utils` | HILIR Process Flowsheet Utils: DWSIM reactions, graphics/XML, resume helpers (19 tools); compact Copilot profile `proc.hilir.app/mcp/copilot` | `proc.hilir.app/mcp/flowsheet-utils` | `hilir-proc-flowsheet-utils` |
