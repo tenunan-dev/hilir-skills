@@ -5,9 +5,10 @@ description: Search and read the HILIR Technology Library through its MCP server
 
 # HILIR Technology Library — over MCP
 
-`techlib-api.hilir.app` serves the Technology Library over MCP: 32 tools (Streamable
-HTTP, stateless; `tools/list` is the live count) and the same functions as a REST API
-under `/api`. The library is a curated catalogue of public sources on oil, gas,
+`techlib-api.hilir.app` serves the Technology Library over MCP: 32 tools at `/mcp` (Streamable
+HTTP, stateless; `tools/list` is the live count), a 2-tool Copilot Studio gateway profile at
+`/mcp/copilot` (`techlib_tools` + `techlib_call`, reaching all 32 tools with complete results),
+and the same functions as a REST API under `/api`. The library is a curated catalogue of public sources on oil, gas,
 petrochemical and energy technologies, built for AI agents to find, cite and read —
 catalog sources, collected corpus documents, technology cards, vendors, equipment
 classes, vendor product catalogues (every parameter printed on the OEM page),
@@ -21,6 +22,7 @@ materials — never one quoted from memory.
 | Door | How |
 |---|---|
 | Hosted MCP | `POST https://techlib-api.hilir.app/mcp` (Streamable HTTP, stateless). Auth: a hilir Access access token (`Authorization: Bearer …`, `aud` = a registered origin) or a person's estate key (`Authorization: Bearer` / `x-api-key`). All collected document text is served; `licence` and `reuse_level` are recorded labels. |
+| Hosted MCP — Copilot Studio profile | `POST https://techlib-api.hilir.app/mcp/copilot` (same auth). Minimal **2 tools** for Copilot Studio: `techlib_tools` (catalogue of all 32 tools, descriptions, parameter summaries; `tool:<name>` for the full input schema; `compact:true` for names/titles) and `techlib_call({tool, arguments_json})` (runs any of the 32 tools, validates its schema, returns its complete result). Nothing is omitted. |
 | Local stdio | any MCP client: `claude mcp add -s user hilir-tech-library -- "<repo>/.venv/bin/python" "<repo>/agent/server.py"`. The server builds `build/library.db` on first start and warms the local `fastembed` query model; rebuild the index after pulling (`python agent/library.py build`). |
 | REST | same functions under `/api/*`; OpenAPI at `GET /api/openapi.json` |
 
@@ -159,7 +161,8 @@ question is a material property rather than a machine.
 `sql_query`, `taxonomy`.
 
 When in doubt call `library_stats` or `taxonomy` first and trust `tools/list` over this
-list.
+list. The `/mcp/copilot` profile exposes only the gateway pair `techlib_tools` +
+`techlib_call` (2 tools) that reaches these same 32 tools with complete results.
 
 ## How the figures are worked out
 
@@ -179,8 +182,11 @@ row matches your client, and never rewrite the file to fit the client.
 
 - **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
   natively (folder name = `name`; the `description` decides when it loads).
-- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
-  HTTP, credential in the connector's auth header), and paste this skill's body into the
+- **Microsoft Copilot Studio**: add the MCP server as a custom connector or MCP wizard entry.
+  For the smallest tool surface use `https://techlib-api.hilir.app/mcp/copilot` (Streamable HTTP;
+  authentication API key → Header → `X-API-Key` with the estate key, or Bearer). It exposes only
+  two tools — `techlib_tools` (catalogue of all 32) and `techlib_call({tool, arguments_json})`
+  (any tool, complete result) — and reaches all the same data. Paste this skill's body into the
   agent's **Instructions** (or a Topic) as operating guidance. Hosted `search` returns in ~0.5 s
   warm; the agent's own orchestration and final-generation turns dominate end-to-end answer time.
 - **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
