@@ -27,8 +27,9 @@ update this file in place; do not add dated copies.
   (`https://access.hilir.app/connectors/tlea.swagger.json`, v1.1.0) was expanded from
   5 to **22 REST actions** (search, resolve, stats, facets, terms, gaps, and list + get
   for all 8 record kinds; `ResolveName` fixed to send `q`, dead `source` filter removed)
-  with response schemas and `x-ms-summary` metadata. TLEA's 9 MCP tools are unchanged;
-  the mirror in `technology-library-east-asia/skills/hilir-tlea/SKILL.md` is byte-identical.
+  with response schemas and `x-ms-summary` metadata (superseded by the D57 four-tool
+  update above). The mirror in `technology-library-east-asia/skills/hilir-tlea/SKILL.md`
+  is byte-identical.
 
 ## Update 2026-12-30: HILIR Electrical (three new skills, 38 tools)
 
