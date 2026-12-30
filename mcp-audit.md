@@ -11,15 +11,19 @@ update this file in place; do not add dated copies.
   `https://ele.hilir.app/mcp/model` — **22** tools, scope `ele-model:run`;
   `https://ele.hilir.app/mcp/grid` — **7** tools, scope `ele-grid:run`;
   `https://ele.hilir.app/mcp/equipment` — **9** tools, scope `ele-equipment:run`.
-  Legacy `thunderbolt:run` is accepted as an alias; each endpoint exposes only its own
-  allowlist and returns `-32601` naming the owning `/mcp/<app>` for another app's tool.
+  Scopes are exact (`ele-model:run`, `ele-grid:run`, `ele-equipment:run`); the legacy
+  `thunderbolt:run` alias and `hilir-thunderbolt` skill were retired. Each endpoint
+  exposes only its own allowlist and returns `-32601` naming the owning `/mcp/<app>`
+  for another app's tool.
 - New skills `hilir-ele-model`, `hilir-ele-grid`, `hilir-ele-equipment` added; every
-  live tool name is listed exactly. `hilir-thunderbolt` remains the legacy 35-tool skill.
+  live tool name is listed exactly. All three point to the unified workbench at
+  `https://ele.hilir.app/` with tabs `#model`, `#grid` and `#equipment`.
 - Engine stack: pandapower/IEC 60909/arcflash-calc (`hilir-ele-engine-pp`), OpenDSS
   (`hilir-ele-engine-dss`), ANDES (`hilir-ele-engine-andes`); IEEE 519-2014 voltage
   limits, ANDES GENCLS/GENROU transient stability, Lee screening for DC/AC >15 kV.
-- README scope/table updated: **25 skills** (three HILIR Electrical + nine HILIR Process
-  + other apps). Mirrors in each `hilir-ele-*` app repo are byte-identical.
+- README scope/table updated: **24 skills** (three HILIR Electrical + nine HILIR Process
+  + other apps); `hilir-thunderbolt` removed. Mirrors in each `hilir-ele-*` app repo
+  are byte-identical.
 
 ## Update 2026-12-28 (second): hilir-ifc 0.1.0 — 11 tools
 

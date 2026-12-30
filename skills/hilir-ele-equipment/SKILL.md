@@ -5,14 +5,14 @@ description: Run equipment, protection and safety studies on the HILIR Electrica
 
 # HILIR Electrical — Equipment (`ele.hilir.app/mcp/equipment`)
 
-Endpoint `https://ele.hilir.app/mcp/equipment` · scope `ele-equipment:run` (legacy `thunderbolt:run` accepted as an alias) · **9 tools**. Part of HILIR Electrical: one hostname `ele.hilir.app`, three function apps (`/mcp/model`, `/mcp/grid`, `/mcp/equipment`). This app has no web UI; all calls are stateless studies.
+Endpoint `https://ele.hilir.app/mcp/equipment` · scope `ele-equipment:run` · **9 tools**. Part of HILIR Electrical: one hostname `ele.hilir.app`, a unified workbench at `https://ele.hilir.app/` and three function apps (`/mcp/model`, `/mcp/grid`, `/mcp/equipment`). The `#equipment` tab runs these checks; MCP calls are stateless studies on a network document.
 
 ## Connect
 
 ```
 URL:      https://ele.hilir.app/mcp/equipment   (Streamable HTTP, POST JSON-RPC 2.0, stateless)
 Headers:  Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
-Scope:    ele-equipment:run (or legacy thunderbolt:run)
+Scope:    ele-equipment:run
 ```
 
 Calls to tools owned by another app return JSON-RPC `-32601` naming `https://ele.hilir.app/mcp/model` or `/mcp/grid`.
@@ -40,5 +40,5 @@ Calls to tools owned by another app return JSON-RPC `-32601` naming `https://ele
 - **Standards:** IEC 60364-5-52 Annex B temperature factor; maker catalogue data (not IEC tables); IEC 60255-151 inverse curves (no fuse curves or instantaneous elements); IEEE 1584-2018 AC ≤15 kV; Lee method screening only for DC/AC >15 kV, not IEEE 1584.
 - Cable selection refuses cable at a wall/in conduit where no stored maker rating exists; above 33 kV only the conductor is checked. Relay every `notes` and excluded size.
 - Dynamic motor start only supports `starter="dol"`; electrical parameters are derived from locked-rotor current/RX and inertia from `inertia_kg_m2` under stated assumptions (four-pole 1500 rpm). Results are screening-grade.
-- No project storage on this endpoint — use legacy `thunderbolt.hilir.app/mcp` or local files for project revision history.
+- No server-side project storage on this endpoint — use the `#equipment` workbench tab or save/import the network JSON locally.
 - Not implemented: fuse melting curves, earthing grid design, lightning risk, cable thermal transient rating, flicker and EMT.

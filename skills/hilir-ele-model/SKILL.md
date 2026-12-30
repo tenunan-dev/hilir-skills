@@ -5,14 +5,14 @@ description: Author and validate electrical network documents on the HILIR Elect
 
 # HILIR Electrical — Model (`ele.hilir.app/mcp/model`)
 
-Endpoint `https://ele.hilir.app/mcp/model` · scope `ele-model:run` (legacy `thunderbolt:run` accepted as an alias) · **22 tools**. Part of HILIR Electrical: one hostname `ele.hilir.app`, three function apps (`/mcp/model`, `/mcp/grid`, `/mcp/equipment`), each with its own scope and strict allowlist. This app has no web UI; documents are stateless.
+Endpoint `https://ele.hilir.app/mcp/model` · scope `ele-model:run` · **22 tools**. Part of HILIR Electrical: one hostname `ele.hilir.app`, a unified workbench at `https://ele.hilir.app/` (`#model` contains the single-line-diagram canvas) and three function apps (`/mcp/model`, `/mcp/grid`, `/mcp/equipment`), each with its own scope and strict allowlist. Documents are stateless on the server. The workbench keeps the network in your browser and imports/exports JSON; sign in there for the Model, Grid and Equipment tabs.
 
 ## Connect
 
 ```
 URL:      https://ele.hilir.app/mcp/model   (Streamable HTTP, POST JSON-RPC 2.0, stateless)
 Headers:  Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
-Scope:    ele-model:run (or legacy thunderbolt:run)
+Scope:    ele-model:run
 ```
 
 Calls to a tool owned by another app return JSON-RPC `-32601` naming `https://ele.hilir.app/mcp/grid` or `/mcp/equipment`.
@@ -41,7 +41,7 @@ Motor dynamic fields (optional, required only for `hilir-ele-equipment.run_motor
 ## Rules and limits
 
 - Missing or inconsistent data is reported by `validate_network` or returned as `{kind:"study_refused"}` by studies — never guessed.
-- This app stores nothing. Estate project storage (`project_*`) stays on legacy `thunderbolt.hilir.app/mcp`; save the document yourself or use that endpoint if project revision history is needed.
+- This app stores nothing server-side. Use the workbench at `https://ele.hilir.app/#model` or save/import the network JSON yourself; project_* storage is not part of HILIR Electrical.
 - Network model is balanced three-phase AC; the schema does not model DC networks or electromagnetic transients.
 - Keep the document revision (`revision`) with results so a reviewer can tell two numbers came from the same model.
 - `validate_network` rejects unknown buses, duplicate ids and buses not connected to a source; a utility source needs `ssc_mva`, a generator needs `sn_mva` and `xd_pu`, and a single-phase short circuit later needs zero-sequence data on every element.

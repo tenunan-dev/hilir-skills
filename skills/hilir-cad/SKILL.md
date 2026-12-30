@@ -1,6 +1,6 @@
 ---
 name: hilir-cad
-description: Generate engineering drawings and 3D solids through the JELAS CAD MCP server (cad.hilir.app) — PFDs, P&IDs, ISA-5.4 instrument loop diagrams, site plot plans, BS/MS building/MEP plans & GAs, coastal (BS 6349) & offshore (ISO 19902/19904) structures, foundations/scaffolding/prelims/slopes/retaining walls/MSMA drains/DID rivers, piping isometrics, electrical single-line diagrams and parametric solids, with deterministic material take-offs delivered as issued A3/A1 sheets (SVG/PNG/PDF), DXF, DEXPI or STEP/STL. Use it whenever the user asks to draw, sketch, generate, revise or export any engineering drawing or layout; asks for a material take-off (MTO), line list, equipment/door/column/civil schedule or an H&MB stream table; asks to issue several sheets as one set, or to compare two revisions; asks for DXF, DEXPI, STEP or STL output; or wants a parametric 3D part. Do NOT use it for electrical analysis (Thunderbolt owns load-flow/short-circuit) or flowsheet simulation (DWSIM) — this service draws and counts, it does not solve those.
+description: Generate engineering drawings and 3D solids through the JELAS CAD MCP server (cad.hilir.app) — PFDs, P&IDs, ISA-5.4 instrument loop diagrams, site plot plans, BS/MS building/MEP plans & GAs, coastal (BS 6349) & offshore (ISO 19902/19904) structures, foundations/scaffolding/prelims/slopes/retaining walls/MSMA drains/DID rivers, piping isometrics, electrical single-line diagrams and parametric solids, with deterministic material take-offs delivered as issued A3/A1 sheets (SVG/PNG/PDF), DXF, DEXPI or STEP/STL. Use it whenever the user asks to draw, sketch, generate, revise or export any engineering drawing or layout; asks for a material take-off (MTO), line list, equipment/door/column/civil schedule or an H&MB stream table; asks to issue several sheets as one set, or to compare two revisions; asks for DXF, DEXPI, STEP or STL output; or wants a parametric 3D part. Do NOT use it for electrical analysis (HILIR Electrical owns load-flow/short-circuit) or flowsheet simulation (DWSIM) — this service draws and counts, it does not solve those.
 ---
 
 # JELAS CAD — drawing generation over MCP
@@ -238,7 +238,7 @@ drawing exists. `drawing_delete` removes the drawing's own outputs by default.
 - The stream table and the MTO registers are **supplied/derived data**; this service does
   not solve mass or energy balances — DWSIM does.
 - **SLD draws and counts only** — sizing, protection coordination, arc flash and
-  short-circuit results belong to Thunderbolt.
+  short-circuit results belong to HILIR Electrical.
 
 ## All 41 tools (by family)
 
@@ -260,8 +260,8 @@ drawing exists. `drawing_delete` removes the drawing's own outputs by default.
 
 - **DWSIM** mass/energy results (stream sizes, equipment) → become PFD/P&ID tags, the
   `drawing_set_stream_table` register, and `solid_create` vessel shells.
-- **Thunderbolt** — run the electrical studies first, then draw the SLD; or import a
-  validated Thunderbolt network straight in via `sld_import_network` (nodes+edges).
+- **HILIR Electrical** — author and study the network at `https://ele.hilir.app/`, then draw the SLD; or import a
+  validated HILIR Electrical network straight in via `sld_import_network` (nodes+edges).
 - **hilir-mygis** site facts / measured boundary coordinates → `plot` type; note the
   boundary coordinates are *your input* — no connector supplies lot geometry.
 - **hilir-5mresources** man-hours and cost norms take the MTO quantities from `mto_extract`

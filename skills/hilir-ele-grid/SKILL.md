@@ -5,14 +5,14 @@ description: Run system-wide electrical network studies on the HILIR Electrical 
 
 # HILIR Electrical — Grid (`ele.hilir.app/mcp/grid`)
 
-Endpoint `https://ele.hilir.app/mcp/grid` · scope `ele-grid:run` (legacy `thunderbolt:run` accepted as an alias) · **7 tools**. Part of HILIR Electrical: one hostname `ele.hilir.app`, three function apps (`/mcp/model`, `/mcp/grid`, `/mcp/equipment`). This app has no web UI; all calls are stateless studies on a network document.
+Endpoint `https://ele.hilir.app/mcp/grid` · scope `ele-grid:run` · **7 tools**. Part of HILIR Electrical: one hostname `ele.hilir.app`, a unified workbench at `https://ele.hilir.app/` and three function apps (`/mcp/model`, `/mcp/grid`, `/mcp/equipment`). The `#grid` tab runs these studies on the shared network; MCP calls are stateless studies on a network document.
 
 ## Connect
 
 ```
 URL:      https://ele.hilir.app/mcp/grid   (Streamable HTTP, POST JSON-RPC 2.0, stateless)
 Headers:  Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
-Scope:    ele-grid:run (or legacy thunderbolt:run)
+Scope:    ele-grid:run
 ```
 
 Calls to tools owned by another app return JSON-RPC `-32601` naming `https://ele.hilir.app/mcp/model` or `/mcp/equipment`.
@@ -39,5 +39,5 @@ Calls to tools owned by another app return JSON-RPC `-32601` naming `https://ele
 - **Missing data:** never guess zero-sequence data, minimum source fault level, generator R''d, harmonic spectra, dynamic inertia/model parameters or event clearing times; each is refused naming the field.
 - **Transient limits:** transformer vector-group phase shift is omitted in the positive-sequence transient model; PSS/E RAW/DYR direct import is not implemented; dynamics are needed for every source.
 - **Harmonics limits:** source spectra are percent of fundamental current; harmonic loads are constant-power at fundamental; use IEEE 519 checks as screening and state the standard edition.
-- No project storage on this endpoint — save revisions via legacy `thunderbolt.hilir.app/mcp` or locally.
+- No server-side project storage on this endpoint — use the `#grid` workbench tab or save/import the network JSON locally.
 - Not implemented here: N-2/common-cause, fuse curves, earthing design, lightning risk, cable thermal transient rating, flicker and EMT.
