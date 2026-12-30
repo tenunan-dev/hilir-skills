@@ -349,10 +349,13 @@ row matches your client, and never rewrite the file to fit the client.
   (Tools → Add a tool → New tool → Model Context Protocol): Server URL
   `https://mygis.hilir.app/mcp/copilot`, Streamable HTTP, Authentication **API key →
   Header → `X-API-Key`** (value: a dedicated estate key with `catalog:read`; never paste
-  the key into chat). The minimal endpoint exposes only two tools: **`mygis_tools`** (full catalogue of
-  all 40 tools + descriptions, parameters and input schema on request) and
-  **`mygis_call`** (`{ tool, arguments_json }`) which runs any tool with its complete
-  untruncated result — no data or capability is omitted. Paste this skill's operating guidance (compact
+  the key into chat). The minimal endpoint exposes three tools: **`mygis_tools`** (catalogue of all 40
+  tools; `tool:<name>` gives full description and input schema), **`mygis_call`**
+  (`{ tool, arguments_json }`, runs any tool with its own schema validation), and
+  **`mygis_result`** (`{ cursor }`, fetches subsequent pages of a large text result
+  until `done:true`; concatenating pages reconstructs the complete result).
+  `static_map` image blocks come back as short-lived HTTPS `image_urls` plus
+  metadata. No data or capability is omitted. Paste this skill's operating guidance (compact
   version) into the agent's **Instructions** or a Topic. Allow 12–24 h for Copilot
   Studio's tool list to refresh after adding/renaming tools; Power Platform data policy
   and Microsoft 365 admin approval may be required.
