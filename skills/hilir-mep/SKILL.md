@@ -31,7 +31,7 @@ scope (fix the grant, do not retry); a `503` = the service is misconfigured or A
 unreachable (fail-closed, never a fabricated identity).
 
 Discovery (anonymous): `/.well-known/oauth-protected-resource` (RFC 9728). Health:
-`GET /healthz` → `{"status":"ok","service":"hilir-buildingservices","tools":5,...}`.
+`GET /healthz` → `{"status":"ok","service":"hilir-mep","tools":5,...}`.
 Direct `/mcp` replies are capped at 12,000 characters; split large `walls_json` /
 `roof_json` batches or use `POST /api/calc/<tool>` for the full result.
 
