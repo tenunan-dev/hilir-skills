@@ -85,6 +85,12 @@ list(kind="gap", filters={"entity_kind":…}) → what is not yet sourced
   `resolved_by` says termbase/alias/cache/mt/none. An unresolved CJK query is still searched by
   meaning — inspect resolution before concluding a miss. Use `list(kind="term")` to inspect the
   vocabulary; a missing term is a termbase gap, not a reason to switch to English.
+- Omit `kind` only when you want a mixed-kind ranking (top hits may be a project, technology or
+  equipment record); pass `kind` to focus on technologies, equipment, specs, diagrams, etc.
+- **Latency and output size (measured live):** fresh `search` ~1.6 s (cached/repeated ~0.5 s),
+  `list`/`get` ~0.15–0.5 s — far inside Copilot Studio's 120 s tool timeout. `overview` is ~82 KB
+  and a 20-id `get` can reach ~109 KB, so when context is tight call `overview` once per
+  conversation, pass `kind` to `search`, and batch `get` 2–5 ids at a time (use `limit` on lists).
 
 ## Reading the labels
 
