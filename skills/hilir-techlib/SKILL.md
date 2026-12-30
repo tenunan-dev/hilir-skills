@@ -20,7 +20,7 @@ materials — never one quoted from memory.
 
 | Door | How |
 |---|---|
-| Hosted MCP | `POST https://techlib-api.hilir.app/mcp` (Streamable HTTP, stateless). Auth: a hilir Access access token (`Authorization: Bearer …`, `aud` = a registered origin) or a person's estate key (`Authorization: Bearer` / `x-api-key`). By default the hosted endpoint does not serve text from full-text-restricted sources. |
+| Hosted MCP | `POST https://techlib-api.hilir.app/mcp` (Streamable HTTP, stateless). Auth: a hilir Access access token (`Authorization: Bearer …`, `aud` = a registered origin) or a person's estate key (`Authorization: Bearer` / `x-api-key`). All collected document text is served; `licence` and `reuse_level` are recorded labels. |
 | Local stdio | any MCP client: `claude mcp add -s user hilir-tech-library -- "<repo>/.venv/bin/python" "<repo>/agent/server.py"`. The server builds `build/library.db` on first start and warms the local `fastembed` query model; rebuild the index after pulling (`python agent/library.py build`). |
 | REST | same functions under `/api/*`; OpenAPI at `GET /api/openapi.json` |
 
@@ -60,9 +60,10 @@ empty page that reads like "no data" and is not.
 1. **Cite the url.** Every source, card, vendor, project and figure carries `url` /
    `source_url` / `source.url`. An answer without a url is not using this library — it is
    guessing near it.
-2. **Respect `reuse_level`.** `full-text-open` may be quoted; `full-text-restricted` is a
-   private reference copy — paraphrase, never reproduce or redistribute; `summary-only` and
-   `catalog-only` have no stored text, so cite the source and describe its coverage.
+2. **`licence` and `reuse_level` are recorded labels, not a serving gate.** Every stored text may be
+   read and used to answer; the agent decides whether it is useful, and a human decides what is
+   published or redistributed outside the library. Carry the labels and cite the url;
+   `summary-only` and `catalog-only` sources have no stored text, so cite and describe their coverage.
 3. **A figure without its basis is not usable.** `find_figures` returns `basis` for a
    reason (installed vs overnight vs LCOE, per kW vs per kWh, feed conditions) — carry the
    basis and the dollar year into the answer.
@@ -97,8 +98,13 @@ empty page that reads like "no data" and is not.
   absence — confirm absence through `list_technology_register` (topics with no card yet)
   and `list_gaps` before saying "not in the library".
 - `get_document` pages in characters (`offset`/`limit`, default 20,000, hard cap 100,000):
-  check `total_chars` first; the corpus holds documents over 2M characters. Documents with
-  `text_included: false` serve metadata only — their stored text is never published.
+  check `total_chars` first; the corpus holds documents over 2M characters. Every collected
+  document's stored text is served; `licence` and `reuse_level` are labels in its metadata.
+- Never call a `list_*`/`compare_*` tool with no filter or query: unfiltered `list_by_tag()`,
+  `list_equipment()`, `list_products()`, `list_projects()`, `list_drawings()`, `list_vendors()`
+  and `compare_technologies()` return 100–700 KB and can blow an agent's context. Start with
+  `search(..., limit=5)`, narrow with `query`/`sector`/`region`/`technology_ids`, then read one
+  record with `get_*`; page `get_document` in small slices (`limit=4000`).
 - The corpus holds **one document per source url** (scheme/`www.`/trailing-slash/arXiv-version
   variants are the same document, and a metadata-only record is not kept beside the full text).
   `list_documents` and `search` never return the same document twice, so a `path` is a stable
