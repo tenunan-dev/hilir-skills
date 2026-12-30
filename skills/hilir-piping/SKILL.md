@@ -70,9 +70,9 @@ retry for a different verdict, and do not soften it to a pass.
 | Tool | Module | Use it for |
 |---|---|---|
 | `piping_info` | general | Version, modules, tool inventory — call first |
-| `line_size` | hydraulics | Crane TP-410 ΔP for `liquid`, `gas`, `steam` or `two_phase`; velocity, Reynolds number, Crane fitting K-factors via `fittings_json`, API RP 14E erosional velocity margin, target-velocity nearest NPS/schedule recommendation |
-| `wall_thickness` | mechanical | ASME B31.3-2016 §304.1.2 Eq. (3a)/(3b) internal-pressure thickness, Eq. (2) `tm = t + c`, 12.5 % mill tolerance, selected schedule check, screening MAWP, §345.4.2 hydrotest pressure |
-| `insulation_size` | thermal | ASTM C680-08 composite cylinder heat loss and surface temperature; modes `heat_loss`, `personnel_protection` (surface ≤ 60 °C default) and `condensation_control` (surface above dew point) |
+| `line_size` | hydraulics | Crane TP-410 ΔP for `liquid`, `gas`, `steam` or `two_phase`; velocity, Reynolds number, Crane fitting K-factors via `fittings_json`, API RP 14E erosional velocity margin, target-velocity `recommended_size` and `schedule_options` |
+| `wall_thickness` | mechanical | ASME B31.3-2016 §304.1.2 Eq. (3a)/(3b) internal-pressure thickness, Eq. (2) `tm = t + c`, 12.5 % mill tolerance, `selected` schedule check, screening `mawp_bar_g`, §345.4.2 hydrotest pressure |
+| `insulation_size` | thermal | ASTM C680-08 composite cylinder heat loss and surface temperature; modes `heat_loss`, `personnel_protection` (surface ≤ 60 °C default) and `condensation_control` (surface above dew point); returns `sizing` and optional `freeze_cooldown` |
 
 All 4 names above are the server's `tools/list` as of writing; trust `tools/list` /
 `piping_info` over this list when they disagree.
@@ -92,14 +92,27 @@ All 4 names above are the server's `tools/list` as of writing; trust `tools/list
   `[{"type":"bend_90","r_over_d":1.5,"quantity":2},{"type":"gate_valve"},{"type":"custom_K","k":0.5}]`.
   Allowed types: `gate_valve`, `globe_valve`, `ball_valve`, `butterfly_valve`,
   `swing_check_valve`, `lift_check_valve`, `bend_90`, `bend_45`, `bend_180`,
-  `entrance_sharp`, `exit`, `custom_K`.
+  `entrance_sharp`, `exit`, `custom_K`. Fittings need not be present — omit `fittings_json`
+  for straight pipe only.
+- **Exact IDs and target checks.** Pass `inside_diameter_mm` to `line_size` to override the
+  schedule ID (e.g. a worked example with an exact 50 mm ID); pass `max_velocity_m_s` to
+  make the result `fail` when a project velocity limit is exceeded.
+- **Equation choice on `wall_thickness`.** Default `equation: "3a"` uses OD; set
+  `equation: "3b"` and supply `inside_diameter_mm`. `material_class` (default
+  `ferritic_steel`) and `design_temperature_c` select Table 304.1.1 `Y`; override with
+  `coefficient_y` if the project uses a different value. A selected `nominal_thickness_mm`
+  or `nps_in` + `schedule` is checked against `tm`; `allowable_stress_test_mpa` switches the
+  hydrotest to Eq. (24) `PT = 1.5·P·ST/S`.
 - **Defaults are screening values, not project data.** Commercial steel roughness
   0.045 mm, API RP 14E C = 100, target velocity 2.0 m/s, carbon steel k = 45 W/(m·K),
   emissivity 0.9, personnel limit 60 °C. For a design number pass the real value and say
   which default you left in place.
 - **Multi-layer insulation is a JSON string.** `layers_json` is a JSON array of
-  `{"name","thickness_mm","k_w_mk"}`; omit `insulation_thickness_mm` in sizing modes
-  (`personnel_protection`, `condensation_control`) — the tool solves for it.
+  `{"name","thickness_mm","k_w_mk"}` (heat_loss mode); omit `insulation_thickness_mm` in
+  sizing modes (`personnel_protection`, `condensation_control`) — the tool bisects for the
+  minimum thickness and rounds the recommendation up to 5 mm. Give `dew_point_c` or
+  `ambient_relative_humidity_percent` for condensation control; `personnel_limit_c`
+  defaults to 60 °C.
 - **Supply `h_o_w_m2k` when you need a specific film coefficient** (e.g. a worked example
   with h_o = 9). Omit it and the tool computes free/forced convection with `ht`
   correlations plus radiation; raise `wind_speed_m_s` for forced convection.
