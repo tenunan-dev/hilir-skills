@@ -78,7 +78,7 @@ skill's Connect section.
 |---|---|---|
 | Claude Code / Claude | Native Agent Skills — copy the folder to `~/.claude/skills/<name>/` (personal), or commit `<app-repo>/.claude/skills/<name>/` | `claude mcp add --transport http <name> https://<app>.hilir.app/mcp --header "Authorization: Bearer <key>"` |
 | GitHub Copilot (repo) | Commit `<app-repo>/.github/skills/<name>/SKILL.md` | Repo `.github/mcp.json` / Copilot MCP settings, same URL + header |
-| Microsoft Copilot Studio | Paste the skill body into the agent **Instructions** (or a Topic) as operating guidance | Add the server as a **custom connector** (Streamable HTTP); credential in the connector's auth — for Memori pass `System.User.Id` as `user_id`, for Ruang let the agent call `storage_open` first |
+| Microsoft Copilot Studio | Paste the skill body into the agent **Instructions** (or a Topic) as operating guidance | Import the app's Power Automate/Power Platform connector where one ships (`https://access.hilir.app/connectors/<app>.swagger.json`, API Key auth; TLEA has 22 REST actions) or add the server via the **MCP wizard** (Streamable HTTP + OAuth 2.0, e.g. TLEA's 9 tools); for Memori pass `System.User.Id` as `user_id`, for Ruang let the agent call `storage_open` first |
 | ChatGPT | Paste the body into custom-GPT / developer instructions | MCP connector (developer mode) where available; otherwise hand-call the same `tools/call` JSON-RPC shapes |
 | Gemini | Paste the body into the Gem's instructions | MCP where the client supports it; otherwise hand-call as above |
 | Mistral (Le Chat / Vibe) | Paste the body into the agent instructions | MCP connector where supported (Memori and Ruang were built for Copilot Studio / Mistral Vibe-class clients) |

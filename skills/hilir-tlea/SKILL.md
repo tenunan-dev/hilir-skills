@@ -1,6 +1,6 @@
 ---
 name: hilir-tlea
-description: Use the Technology Library East Asia (TLEA) MCP server — 9 read-only tools (search, resolve, get_entity, get_entities, list_records, facets, stats, list_gaps, list_terms) over a curated East Asian energy-technology evidence base with zh/ja/ko/vi termbase resolution. Covers the stateless connection (plain POST, no session id), authentication (Access JWT or estate key with catalog:read), the per-kind filter contract, CJK query strategy, and the edge gotchas (Cloudflare 1010 on python-urllib, 421 host allow-list, trailing slash). Use when asked to query TLEA, tlea.hilir.app, tlea-api.hilir.app or the hilir-tlea plugin, or to find East Asian energy technology records, standards, vendors, projects or documents.
+description: Use the Technology Library East Asia (TLEA) MCP server — 9 read-only tools (search, resolve, get_entity, get_entities, list_records, facets, stats, list_gaps, list_terms) over a curated East Asian energy-technology evidence base with zh/ja/ko/vi termbase resolution, plus the 22-action Copilot Studio/Power Automate REST connector. Covers the stateless connection (plain POST, no session id), authentication (Access JWT or estate key with catalog:read), the per-kind filter contract, CJK query strategy, and the edge gotchas (Cloudflare 1010 on python-urllib, 421 host allow-list, trailing slash). Use when asked to query TLEA, tlea.hilir.app, tlea-api.hilir.app or the hilir-tlea plugin, or to find East Asian energy technology records, standards, vendors, projects or documents.
 ---
 
 # TLEA MCP (Technology Library East Asia)
@@ -20,6 +20,8 @@ mutation through it.
 | Local MCP | `http://127.0.0.1:8000/mcp/` (also :8002; **other ports answer `421 Invalid Host header`** — FastMCP `allowed_hosts`) |
 | Auth header | `Authorization: Bearer <credential>` — a hilir Access JWT with `aud` = a registered resource origin (`https://tlea.hilir.app` / `https://tlea-api.hilir.app`), **or** a person's estate key with the `catalog:read` scope |
 | Accept header | `application/json, text/event-stream` (mandatory — responses arrive as SSE `data: ` lines) |
+| Copilot Studio / Power Automate connector | `https://access.hilir.app/connectors/tlea.swagger.json` — OpenAPI 2.0, API key in `x-api-key` (paste the estate key when creating the connection), 22 REST actions covering search, resolve, stats, facets, terms, gaps and list + get for all 8 record kinds. Re-import after connector updates. |
+| Copilot Studio MCP wizard | `https://tlea-api.hilir.app/mcp/` — Streamable HTTP with OAuth 2.0 (manual client in Access, scope `catalog:read`); responses are SSE |
 
 Every tool requires `catalog:read`. A valid credential without it → `403 {"error":"forbidden","required":"catalog:read"}`; missing/expired/wrong-audience → `401 {"error":"unauthorized"}`.
 
@@ -61,7 +63,7 @@ cache** — reconnect and it refreshes. A short description is a stale cache, no
 
 | Tool | Purpose |
 |---|---|
-| `search(q, kind?, sector?, discipline?, region?, reuse_level?, lang?, limit?, offset?)` | Hybrid keyword+vector search. CJK queries are resolved through the termbase first; an unresolved CJK phrase is still searched by meaning via embeddings (multilingual-e5-large), and plain-language English descriptions work too. Returns `rows`, `total`, and the `resolution` that was applied |
+| `search(q, kind?, sector?, discipline?, region?, reuse_level?, lang?, limit?, offset?)` | Hybrid keyword+vector search. CJK queries are resolved through the termbase first; an unresolved CJK phrase is still searched by meaning via embeddings (Gemini Embedding 2 via OpenCode Go, 1024-d; cosine floor 0.50), and plain-language English descriptions work too. Returns `rows`, `total`, and the `resolution` that was applied |
 | `resolve(q, lang?)` | The diagnostic door: how a query would resolve (`resolved_by`: termbase / alias / cache / mt / none) and the English query `search` would actually run. Call it when a CJK query underperforms — the fix is termbase vocabulary, not rephrasing |
 | `get_entity(kind, id)` | One record by kind + id; ids are stable slugs from `search`/`list_records` |
 | `get_entities(kind, ids)` | Batch fetch, ≤20 slugs; found/missing split, duplicates collapsed, unknown kind raises |
@@ -180,9 +182,16 @@ row matches your client, and never rewrite the file to fit the client.
 
 - **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
   natively (folder name = `name`; the `description` decides when it loads).
-- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
-  HTTP, credential in the connector's auth header), and paste this skill's body into the
-  agent's **Instructions** (or a Topic) as operating guidance.
+- **Microsoft Copilot Studio**: two paths. For plain REST tools, import
+  `https://access.hilir.app/connectors/tlea.swagger.json` as a custom connector, choose
+  API Key and paste the estate key (`x-api-key`); it exposes 22 catalog actions
+  (`SearchCatalog`, `ResolveName`, `GetStats`, `GetFacets`, `ListTerms`, `ListGaps`,
+  `ListSources`/`GetSource`, `ListDocuments`/`GetDocument`, `ListTechnologies`/`GetTechnology`,
+  `ListPatents`/`GetPatent`, `ListVendors`/`GetVendor`, `ListEquipment`/`GetEquipment`,
+  `ListProjects`/`GetProject`, `ListStandards`/`GetStandard`). For the 9 MCP tools, add the
+  MCP server in Copilot Studio's MCP wizard at `https://tlea-api.hilir.app/mcp/`
+  (Streamable HTTP, OAuth 2.0 manual client in Access, scope `catalog:read`). Either way,
+  paste this skill's body into the agent's **Instructions** (or a Topic) as operating guidance.
 - **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
   URL and credential in the client's MCP/connector settings where supported, and paste
   this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a

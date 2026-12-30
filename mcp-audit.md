@@ -5,6 +5,18 @@ update this file in place; do not add dated copies.
 
 **Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, **2026-12-23** (twice), **2026-12-28** and **2026-12-30**, below.
 
+## Update 2026-12-30: TLEA embeddings and Copilot Studio connector
+
+- TLEA query embeddings moved from local `multilingual-e5-large` ONNX to OpenCode Go
+  `gemini-embedding-2` (1024-d, cosine floor re-tuned to 0.50); the skill's `search`
+  description now names the current model.
+- TLEA's Power Automate / Copilot Studio connector
+  (`https://access.hilir.app/connectors/tlea.swagger.json`, v1.1.0) was expanded from
+  5 to **22 REST actions** (search, resolve, stats, facets, terms, gaps, and list + get
+  for all 8 record kinds; `ResolveName` fixed to send `q`, dead `source` filter removed)
+  with response schemas and `x-ms-summary` metadata. TLEA's 9 MCP tools are unchanged;
+  the mirror in `technology-library-east-asia/skills/hilir-tlea/SKILL.md` is byte-identical.
+
 ## Update 2026-12-30: HILIR Electrical (three new skills, 38 tools)
 
 - Live endpoints verified from the deployed apps on OVH `100.114.74.31`:
