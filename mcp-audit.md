@@ -5,6 +5,19 @@ update this file in place; do not add dated copies.
 
 **Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, **2026-12-23** (twice), **2026-12-28** and **2026-12-30**, below.
 
+## Update 2026-12-30: HILIR Electrical compact Copilot Studio profile
+
+- Added `POST https://ele.hilir.app/mcp/copilot` — 3 plain Copilot Studio tools
+  (`ele_tools`, `ele_call`, `ele_result`) reaching all 38 model/grid/equipment
+  tools with the caller's exact `ele-<app>:run` scope checked per call and paged
+  results (12,000-char pages, `ele_result` until `done:true`). Auth: Access JWT
+  or estate key via `Authorization: Bearer` or `X-Api-Key`. API key Header mode
+  is the documented Copilot Studio path; full function endpoints stay at
+  `/mcp/model`, `/mcp/grid`, `/mcp/equipment`.
+- The three ele skills now include the compact-profile connection steps; app
+  and UI mirrors are byte-identical. Tool counts corrected in app AGENTS/README
+  (model 22, grid 7, equipment 9).
+
 ## Update 2026-12-30 (D57): TLEA four-tool agent surface
 
 - TLEA replaced its nine MCP tools with four high-coverage tools — `overview`, `search`,

@@ -5,7 +5,7 @@ description: Run equipment, protection and safety studies on the HILIR Electrica
 
 # HILIR Electrical — Equipment (`ele.hilir.app/mcp/equipment`)
 
-Endpoint `https://ele.hilir.app/mcp/equipment` · scope `ele-equipment:run` · **9 tools**. Part of HILIR Electrical: one hostname `ele.hilir.app`, a unified workbench at `https://ele.hilir.app/` and three function apps (`/mcp/model`, `/mcp/grid`, `/mcp/equipment`). The `#equipment` tab runs these checks; MCP calls are stateless studies on a network document.
+Endpoint `https://ele.hilir.app/mcp/equipment` · scope `ele-equipment:run` · **9 tools**; compact Copilot Studio profile at `https://ele.hilir.app/mcp/copilot` (3 gateway tools reaching all 38). Part of HILIR Electrical: one hostname `ele.hilir.app`, a unified workbench at `https://ele.hilir.app/` and three function apps (`/mcp/model`, `/mcp/grid`, `/mcp/equipment`). The `#equipment` tab runs these checks; MCP calls are stateless studies on a network document.
 
 ## Connect
 
@@ -42,3 +42,14 @@ Calls to tools owned by another app return JSON-RPC `-32601` naming `https://ele
 - Dynamic motor start only supports `starter="dol"`; electrical parameters are derived from locked-rotor current/RX and inertia from `inertia_kg_m2` under stated assumptions (four-pole 1500 rpm). Results are screening-grade.
 - No server-side project storage on this endpoint — use the `#equipment` workbench tab or save/import the network JSON locally.
 - Not implemented: fuse melting curves, earthing grid design, lightning risk, cable thermal transient rating, flicker and EMT.
+
+## Using this skill in any client
+
+This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
+file works unchanged wherever a client can read it. Skill support differs: use whichever
+row matches your client, and never rewrite the file to fit the client.
+
+- **Claude Code / Claude / GitHub Copilot / ZCode**: reads `SKILL.md` natively (folder name = `name`; the description decides when it loads). Connect direct MCP clients to the function endpoint (`/mcp/model`, `/mcp/grid` or `/mcp/equipment`) with `Authorization: Bearer <Access token or estate key>`.
+- **Microsoft Copilot Studio**: use the compact profile — **Tools → Add a tool → New tool → Model Context Protocol**. Server URL `https://ele.hilir.app/mcp/copilot`, Streamable HTTP, Authentication **API key → Header → `Authorization` → value `Bearer <estate key>`** (or Header `X-Api-Key` → raw estate key; one estate key carries all three ele scopes). It exposes exactly three plain tools — `ele_tools` (catalogue of all 38 model/grid/equipment tools; `tool:<name>` returns its full description and input schema), `ele_call({tool, arguments_json})` (run any listed tool; large results return page 1 with `next_cursor`), and `ele_result({cursor})` (continue until `done:true`; concatenate the `content` fields to rebuild the complete JSON). Every capability of all three apps remains reachable; use `ele_tools` and this skill's body as the agent's operating instructions. Direct function endpoints remain available if an agent needs only one app; connecting raw `/mcp/model`, `/mcp/grid` and `/mcp/equipment` together puts 38 tools in one agent, above Copilot Studio's 25–30 recommended budget. Allow 12–24 hours for Copilot Studio's tool list to refresh after server changes, and confirm Power Platform data policies allow the MCP server.
+- **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: use the client's MCP/connector settings with the function endpoint URL and a Bearer header, and paste this skill's body into the agent instructions where no skill file is supported. Where no MCP support exists, call the MCP JSON-RPC `tools/list` and `tools/call` shapes by hand.
+- **Credentials never go in this file or in chat.** The estate key (or Access JWT) lives only in the client's MCP header/connector configuration. If a tool answers 401/403, the credential or its scope is wrong — ask the human; do not retry with a guessed key.
