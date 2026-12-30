@@ -18,7 +18,7 @@ result carries attribution and `retrieved_utc` — keep the attribution in anyth
 
 | | |
 |---|---|
-| MCP endpoint | `POST https://mygis.hilir.app/mcp` |
+| MCP endpoint | `POST https://mygis.hilir.app/mcp` (full 40 tools) · `POST https://mygis.hilir.app/mcp/copilot` (compact Copilot Studio profile; same auth) |
 | Web map | `https://mygis.hilir.app/` (same app, same credential) |
 | Auth header | `Authorization: Bearer <credential>` — `x-api-key: <credential>` is accepted identically |
 | Credential | A hilir Access JWT with `aud = https://mygis.hilir.app` (the resource origin, **never** the client name `mygis`), or a person's estate key with `catalog:read`. Obtain/refresh at [access.hilir.app](https://access.hilir.app) |
@@ -345,9 +345,17 @@ row matches your client, and never rewrite the file to fit the client.
 
 - **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
   natively (folder name = `name`; the `description` decides when it loads).
-- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
-  HTTP, credential in the connector's auth header), and paste this skill's body into the
-  agent's **Instructions** (or a Topic) as operating guidance.
+- **Microsoft Copilot Studio**: add the MCP server with the **MCP onboarding wizard**
+  (Tools → Add a tool → New tool → Model Context Protocol): Server URL
+  `https://mygis.hilir.app/mcp/copilot`, Streamable HTTP, Authentication **API key →
+  Header → `X-API-Key`** (value: a dedicated estate key with `catalog:read`; never paste
+  the key into chat). The minimal endpoint exposes only two tools: **`mygis_tools`** (full catalogue of
+  all 40 tools + descriptions, parameters and input schema on request) and
+  **`mygis_call`** (`{ tool, arguments_json }`) which runs any tool with its complete
+  untruncated result — no data or capability is omitted. Paste this skill's operating guidance (compact
+  version) into the agent's **Instructions** or a Topic. Allow 12–24 h for Copilot
+  Studio's tool list to refresh after adding/renaming tools; Power Platform data policy
+  and Microsoft 365 admin approval may be required.
 - **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
   URL and credential in the client's MCP/connector settings where supported, and paste
   this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
