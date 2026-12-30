@@ -21,7 +21,7 @@ materials — never one quoted from memory.
 | Door | How |
 |---|---|
 | Hosted MCP | `POST https://techlib-api.hilir.app/mcp` (Streamable HTTP, stateless). Auth: a hilir Access access token (`Authorization: Bearer …`, `aud` = a registered origin) or a person's estate key (`Authorization: Bearer` / `x-api-key`). By default the hosted endpoint does not serve text from full-text-restricted sources. |
-| Local stdio | any MCP client: `claude mcp add -s user hilir-tech-library -- "<repo>/.venv/bin/python" "<repo>/agent/server.py"`. The server builds `build/library.db` on first start; rebuild it after pulling (`python agent/library.py build`). |
+| Local stdio | any MCP client: `claude mcp add -s user hilir-tech-library -- "<repo>/.venv/bin/python" "<repo>/agent/server.py"`. The server builds `build/library.db` on first start and warms the local `fastembed` query model; rebuild the index after pulling (`python agent/library.py build`). |
 | REST | same functions under `/api/*`; OpenAPI at `GET /api/openapi.json` |
 
 Repo (public): `github.com/tenunan-dev/hilir-tech-library`. Authoritative deep reference:
@@ -82,6 +82,14 @@ empty page that reads like "no data" and is not.
   also cover. A genuinely rare word is a **qualifier**, not another option: a product or process
   code (`KS-1`, `MDEA`, `Sulfinol`, `Benfield`) puts the records carrying it first even beside a
   common word, so typing a code you saw on a vendor page is enough — no need to know our phrasing.
+- `search` is **hybrid keyword + semantic** and a plain-language description works without the
+  catalogue's technical term: `machine that uses electricity to split water into hydrogen and
+  oxygen` returns `h2-alkaline-electrolysis` first. The query is embedded locally by one persistent
+  model in the server (no external embedding API key; query vectors are cached), so a warm hosted
+  search returns in roughly half a second — Copilot Studio's own planning and answer generation add
+  the rest of its response time. If a row carries `"search_mode": "keyword-only"`, the semantic half
+  was unavailable for that call and the ranking is literal keywords; `library_stats()` reports
+  `semantic_search` and `query_embedder` so you can tell why.
 - An empty `find_figures` result means the cards hold no figure for that question. Answer
   with `list_gaps(field="costs"|"performance")`, not an estimate. An unknown `kind` raises
   on purpose: a silent fallback would hide the typo.
@@ -114,8 +122,9 @@ empty page that reads like "no data" and is not.
 - `list_projects(country=…)` canonicalises mixed spellings ("US", "USA", "United States"
   all match). `compare_technologies(technology_ids=[…])` bypasses the filters and compares
   named cards side by side in the order given.
-- `library_stats()` answers "how fresh is this". If results disagree with the website:
-  both read the same database — check `GET /api/version` for drift.
+- `library_stats()` answers "how fresh is this" and whether semantic search is active: `backend`
+  (`postgres` or `sqlite-fallback`), `semantic_search`, `query_embedder` and `vectors`. If results
+  disagree with the website, both read the same database — check `GET /api/version` for drift.
 - `sql_query` runs ONE read-only `SELECT`/`WITH` statement (no semicolon, 15 s timeout,
   500-row cap) against Postgres schema `og`. Read `db_catalog()` first for the tables,
   views and the `hybrid_search`/`graph_neighbors` functions.
@@ -166,7 +175,8 @@ row matches your client, and never rewrite the file to fit the client.
   natively (folder name = `name`; the `description` decides when it loads).
 - **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
   HTTP, credential in the connector's auth header), and paste this skill's body into the
-  agent's **Instructions** (or a Topic) as operating guidance.
+  agent's **Instructions** (or a Topic) as operating guidance. Hosted `search` returns in ~0.5 s
+  warm; the agent's own orchestration and final-generation turns dominate end-to-end answer time.
 - **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
   URL and credential in the client's MCP/connector settings where supported, and paste
   this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
