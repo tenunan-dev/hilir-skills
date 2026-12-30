@@ -19,7 +19,7 @@ Fix a skill here first, then re-copy it to the app repo — never fork the conte
 
 ## Scope
 
-In scope (25 skills across the estate): TechLib, TLEA, 5M Resources, myGIS, HILIR Electrical (model, grid, equipment), Atur, Instrument, Piping, DWSIM/Process, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur, IFC.
+In scope (26 skills across the estate): TechLib, TLEA, 5M Resources, myGIS, HILIR Electrical (model, grid, equipment), Atur, Instrument, Piping, Building Services (MEP), DWSIM/Process, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur, IFC.
 
 Out of scope (no skill here, by design): the landing page (`hilir-landing`), SSO/API-key
 service (`hilir-access`), and Market Intel / WoodMac (`woodmac-mcp`) — those are run
@@ -33,7 +33,7 @@ Twelve skills link to a public page that explains how the app works out its figu
 CAD, Conteng, Memori and Ruang have none, because they do not produce calculated results of
 this kind. When a method or limit changes, update the book first, then the skill.
 
-## Current skills (25)
+## Current skills (26)
 
 | Folder | Serves | MCP server | App repo |
 |---|---|---|---|
@@ -47,6 +47,7 @@ this kind. When a method or limit changes, update the book first, then the skill
 | `skills/hilir-atur` | Scheduling: CPM/float, DCMA health, Monte Carlo P50/P80, EVM, delay/EOT, look-ahead, BOQ reconciliation, baselines, Gantt/report PDFs (27 tools) | `atur.hilir.app/mcp` | `hilir-atur` |
 | `skills/hilir-instrument` | I&C calculators: control valves, PSV, orifice, thermowell, loop power, PID tuning, SIL, C&E audit, alarm KPIs, 4–20 mA/NAMUR (11 tools) | `instrument.hilir.app/mcp` | `hilir-instrument` |
 | `skills/hilir-piping` | Piping calculators: Crane TP-410 line sizing and API RP 14E erosion screening, ASME B31.3 wall thickness and hydrotest, ASTM C680 insulation heat loss and thickness (4 tools); compact Copilot profile `piping.hilir.app/mcp/copilot` | `piping.hilir.app/mcp` | `hilir-piping` |
+| `skills/hilir-mep` | Malaysian building services: MS 1525 OTTV/RTTV, MS 1910 sprinkler hydraulics (EN 12845 default, NFPA 13 option), EnergyPlus single-room cooling load and ASHRAE psychrometrics (5 tools) | `mep.hilir.app/mcp` | `hilir-buildingservices` |
 | `skills/hilir-proc-flowsheet` | HILIR Process Flowsheet: steady-state DWSIM flowsheets, streams, unit ops, DOF, solve/diagnostics, scenarios (35 tools); compact Copilot profile `proc.hilir.app/mcp/copilot` | `proc.hilir.app/mcp/flowsheet` | `hilir-proc-flowsheet` |
 | `skills/hilir-proc-dynamics` | HILIR Process Dynamics: DWSIM dynamics/PID/CEM + NeqSim runDynamic and Meta-7 (33 tools); compact Copilot profile `proc.hilir.app/mcp/copilot` | `proc.hilir.app/mcp/dynamics` | `hilir-proc-dynamics` |
 | `skills/hilir-proc-flowsheet-utils` | HILIR Process Flowsheet Utils: DWSIM reactions, graphics/XML, resume helpers (19 tools); compact Copilot profile `proc.hilir.app/mcp/copilot` | `proc.hilir.app/mcp/flowsheet-utils` | `hilir-proc-flowsheet-utils` |
