@@ -19,8 +19,7 @@ Fix a skill here first, then re-copy it to the app repo — never fork the conte
 
 ## Scope
 
-In scope (22 apps): TechLib, TLEA, 5M Resources, myGIS, Thunderbolt, Atur,
-Instrument, DWSIM, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur, IFC.
+In scope (25 skills across the estate): TechLib, TLEA, 5M Resources, myGIS, Thunderbolt (legacy), HILIR Electrical (model, grid, equipment), Atur, Instrument, DWSIM/Process, CAD, Conteng, Memori, Ruang, NeqSim, CFD, Struktur, IFC.
 
 Out of scope (no skill here, by design): the landing page (`hilir-landing`), SSO/API-key
 service (`hilir-access`), and Market Intel / WoodMac (`woodmac-mcp`) — those are run
@@ -34,7 +33,7 @@ Twelve skills link to a public page that explains how the app works out its figu
 CAD, Conteng, Memori and Ruang have none, because they do not produce calculated results of
 this kind. When a method or limit changes, update the book first, then the skill.
 
-## Current skills (16)
+## Current skills (25)
 
 | Folder | Serves | MCP server | App repo |
 |---|---|---|---|
@@ -43,6 +42,9 @@ this kind. When a method or limit changes, update the book first, then the skill
 | `skills/hilir-5mresources` | 5M Resources: man-hour/cost norms, escalation with a named index, price/labour/equipment series, estimates with seals, BoE, comparing two BOQ versions, actuals calibration (52 tools) | `resources.hilir.app/mcp` | `5m-resources` |
 | `skills/hilir-mygis` | Malaysia GIS: geocoding/admin chain, land cover/use, forest/Sarawak, terrain, road routing, worldwide sea routes/ports/shipping days, snapshot layers, metocean and seabed, construction-site lens (40 tools, read-only) | `mygis.hilir.app/mcp` | `mygis-mcp` |
 | `skills/hilir-thunderbolt` | Electrical studies: load flow, IEC 60909 short circuit, cable checks and selection, coordination and relay settings, phase balancing, motor starting, N-1, arc flash, project storage (35 tools) | `thunderbolt.hilir.app/mcp` | `hilir-thunderbolt` |
+| `skills/hilir-ele-model` | HILIR Electrical model: schema v2 authoring, validation, harmonic elements, motor dynamic fields, diagram/SVG export (22 tools) | `ele.hilir.app/mcp/model` | `hilir-ele-model` |
+| `skills/hilir-ele-grid` | HILIR Electrical grid: load flow, IEC 60909 short circuit, N-1, OpenDSS harmonics/frequency scan, ANDES transient stability/CCT (7 tools) | `ele.hilir.app/mcp/grid` | `hilir-ele-grid` |
+| `skills/hilir-ele-equipment` | HILIR Electrical equipment: cable check/selection, IEC 60255 coordination, motor start (static/dynamic), IEEE 1584 + Lee arc flash, phase balance (9 tools) | `ele.hilir.app/mcp/equipment` | `hilir-ele-equipment` |
 | `skills/hilir-atur` | Scheduling: CPM/float, DCMA health, Monte Carlo P50/P80, EVM, delay/EOT, look-ahead, BOQ reconciliation, baselines, Gantt/report PDFs (27 tools) | `atur.hilir.app/mcp` | `hilir-atur` |
 | `skills/hilir-instrument` | I&C calculators: control valves, PSV, orifice, thermowell, loop power, PID tuning, SIL, C&E audit, alarm KPIs, 4–20 mA/NAMUR (11 tools) | `instrument.hilir.app/mcp` | `hilir-instrument` |
 | `skills/hilir-proc-flowsheet` | HILIR Process Flowsheet: steady-state DWSIM flowsheets, streams, unit ops, DOF, solve/diagnostics, scenarios (35 tools) | `proc.hilir.app/mcp/flowsheet` | `hilir-proc-flowsheet` |

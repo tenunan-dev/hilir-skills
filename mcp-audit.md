@@ -3,7 +3,23 @@
 Document of record for MCP-server audits of the skills in this repo. Future audits
 update this file in place; do not add dated copies.
 
-**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, **2026-12-23** (twice) and **2026-12-28**, below.
+**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, **2026-12-23** (twice), **2026-12-28** and **2026-12-30**, below.
+
+## Update 2026-12-30: HILIR Electrical (three new skills, 38 tools)
+
+- Live endpoints verified from the deployed apps on OVH `100.114.74.31`:
+  `https://ele.hilir.app/mcp/model` — **22** tools, scope `ele-model:run`;
+  `https://ele.hilir.app/mcp/grid` — **7** tools, scope `ele-grid:run`;
+  `https://ele.hilir.app/mcp/equipment` — **9** tools, scope `ele-equipment:run`.
+  Legacy `thunderbolt:run` is accepted as an alias; each endpoint exposes only its own
+  allowlist and returns `-32601` naming the owning `/mcp/<app>` for another app's tool.
+- New skills `hilir-ele-model`, `hilir-ele-grid`, `hilir-ele-equipment` added; every
+  live tool name is listed exactly. `hilir-thunderbolt` remains the legacy 35-tool skill.
+- Engine stack: pandapower/IEC 60909/arcflash-calc (`hilir-ele-engine-pp`), OpenDSS
+  (`hilir-ele-engine-dss`), ANDES (`hilir-ele-engine-andes`); IEEE 519-2014 voltage
+  limits, ANDES GENCLS/GENROU transient stability, Lee screening for DC/AC >15 kV.
+- README scope/table updated: **25 skills** (three HILIR Electrical + nine HILIR Process
+  + other apps). Mirrors in each `hilir-ele-*` app repo are byte-identical.
 
 ## Update 2026-12-28 (second): hilir-ifc 0.1.0 — 11 tools
 

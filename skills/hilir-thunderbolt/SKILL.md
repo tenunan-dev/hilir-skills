@@ -5,6 +5,8 @@ description: Electrical power-systems calculation engine over the hilir-thunderb
 
 # hilir-thunderbolt — electrical studies over a network document
 
+> **Legacy endpoint.** `thunderbolt.hilir.app/mcp` (35 tools, including Worker-served project storage) remains live. The successor family is HILIR Electrical at `ele.hilir.app`: `hilir-ele-model` (authoring), `hilir-ele-grid` (load flow/fault/harmonics/transient) and `hilir-ele-equipment` (cables, protection, motors, arc flash).
+
 One MCP server, 35 tools (30 engine + 5 Worker-served project tools). The server
 computes from a network document you author as data; nothing is inferred from a
 picture you did not specify. Call `get_capabilities` first — it lists what is
