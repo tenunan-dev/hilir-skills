@@ -3,7 +3,13 @@
 Document of record for MCP-server audits of the skills in this repo. Future audits
 update this file in place; do not add dated copies.
 
-**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, **2026-12-23** (twice), **2026-12-28** and **2026-12-30**, below.
+**Audited: 2026-12-10** (previous audit 2026-11-26, nine skills). **Updated: 2026-12-20**, **2026-12-23** (twice), **2026-12-28**, **2026-12-30** and **2026-12-31**, below.
+
+## Update 2026-12-31: HILIR Process compact Copilot Studio profile
+
+- Added `POST https://proc.hilir.app/mcp/copilot` (in `hilir-proc-ui`, Caddy default route) — 3 plain Copilot Studio tools (`proc_tools`, `proc_call`, `proc_result`) reaching all nine HILIR Process functions / 193 tools filtered by the caller's `proc-<function>:run` scopes. `proc_tools` lists permitted functions/tools and returns a tool's full description + input schema (`{function:"<name>"}` or `{tool:"<function>:<name>"}`); `proc_call({tool, arguments_json})` forwards the caller's own credential to the owning `/mcp/<function>` endpoint (shared names qualified as `function:tool`); `proc_result({cursor})` continues paged results (12,000-char pages, 15-minute cursor TTL). Image blocks become short-lived HTTPS `image_urls` under `/mcp-image/<token>` (1 hour, no auth, treat as short-lived secrets).
+- Auth: Access JWT (verified locally) or estate key (validated by probing the nine function `/api/whoami` doors, cached 60 s) via `Authorization: Bearer` or `X-API-Key`; Copilot Studio uses **API key → Header → `X-API-Key`** (raw estate key). Full function surfaces remain at `/mcp/<function>`. Verified live 2026-12-31: `initialize`, `tools/list` (3 tools), `proc_tools` (9 functions), `proc_tools(function="safety")` (20 tools), `proc_call` (`safety:gas_dispersion`), CFD `tools/list` (15) + `cfd:get_benchmarks`, and paged `proc_result`.
+- All nine `hilir-proc-*` skills now include the compact-profile connection steps; app-repo mirrors in each `hilir-proc-*` repo are byte-identical. Docs updated in `hilir-proc-ui`, `hilir-access` (`MCP-CLIENTS.md`, `MICROSOFT-CONNECTORS.md`) and `hilir-landing` (`src/apps.ts`).
 
 ## Update 2026-12-30: HILIR Electrical compact Copilot Studio profile
 
@@ -14,7 +20,13 @@ update this file in place; do not add dated copies.
   or estate key via `Authorization: Bearer` or `X-Api-Key`. API key Header mode
   is the documented Copilot Studio path; full function endpoints stay at
   `/mcp/model`, `/mcp/grid`, `/mcp/equipment`.
-- The three ele skills now include the compact-profile connection steps; app
+- Live verified 2026-12-31 on deployed `ele.hilir.app`: `/mcp/copilot` returns
+  exactly `ele_tools`, `ele_call`, `ele_result` with plain schemas; `ele_tools`
+  lists all 38 tools; `ele_call` reached `get_example_network` + `validate_network`
+  (model), `run_loadflow` (grid, converged, 3 buses) and `run_arc_flash_lee`
+  (equipment, Lee 2.7304 cal/cm²). Both `Authorization: Bearer` and `X-Api-Key`
+  auth worked live; unauth is 401 and `/mcp/model/` now returns 401 instead of
+  307. The three ele skills include the compact-profile connection steps; app
   and UI mirrors are byte-identical. Tool counts corrected in app AGENTS/README
   (model 22, grid 7, equipment 9).
 
