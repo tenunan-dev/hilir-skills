@@ -355,7 +355,8 @@ row matches your client, and never rewrite the file to fit the client.
   **`mygis_result`** (`{ cursor }`, fetches subsequent pages of a large text result
   until `done:true`; concatenating pages reconstructs the complete result).
   `static_map` image blocks come back as short-lived HTTPS `image_urls` plus
-  metadata. No data or capability is omitted. Paste this skill's operating guidance (compact
+  metadata (public capability URLs, 1-hour expiry — treat as short-lived
+  secrets; no auth header needed to fetch). No data or capability is omitted. Paste this skill's operating guidance (compact
   version) into the agent's **Instructions** or a Topic. Allow 12–24 h for Copilot
   Studio's tool list to refresh after adding/renaming tools; Power Platform data policy
   and Microsoft 365 admin approval may be required.
