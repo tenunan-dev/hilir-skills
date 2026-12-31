@@ -5,7 +5,7 @@ description: Run instrumentation and control calculations through the HILIR Inst
 
 # HILIR Instrument — instrumentation & control calculators over MCP
 
-`instrument.hilir.app` is a calculation service (11 tools): numbers in, numbers out,
+`instrument.hilir.app` is a calculation service (21 tools): numbers in, numbers out,
 **nothing is stored** — every result is reproducible from its inputs alone. One registry
 feeds three faces over the same tools: the web UI (`/`), REST (`/api/*`), and MCP
 (`/mcp`, Streamable HTTP, stateless — one-shot `initialize` / `tools/list` / `tools/call`
@@ -25,11 +25,11 @@ URL:      https://instrument.hilir.app/mcp
 Headers:  Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
 ```
 
-Copilot Studio compact profile: `https://instrument.hilir.app/mcp/copilot`
+Copilot Studio compact profile (live): `https://instrument.hilir.app/mcp/copilot`
 (`instrument_tools` / `instrument_call` / `instrument_result`, 12,000-char paged
-results) is planned and **not live as of 2026-12-31** — check
-`https://instrument.hilir.app/healthz/copilot` (200 = live) before using it; until
-then connect Copilot Studio to `/mcp` or wait for the deployment.
+results, 15-minute cursor TTL). Check `GET https://instrument.hilir.app/healthz/copilot`
+for liveness. Full MCP remains at `/mcp`; both accept `Authorization: Bearer` or
+`X-API-Key`.
 
 The credential is an **estate key** from access.hilir.app (or an Access JWT with
 `aud = https://instrument.hilir.app`) carrying scope **`instrument:run`** — the single
@@ -38,7 +38,7 @@ caller lacking the scope (fix the grant, do not retry); a `503` = the service is
 misconfigured or Access is unreachable (fail-closed, never a fabricated identity).
 
 Discovery (anonymous): `/.well-known/oauth-protected-resource` (RFC 9728). Health:
-`GET /healthz` → `{"status":"ok","tools":11,...}`.
+`GET /healthz` → `{"status":"ok","tools":21,...}`.
 
 ## The loop
 
@@ -80,24 +80,37 @@ areas; `orifice_size` returns `beta`, `discharge_coefficient_c` and permanent lo
 A `status: fail` is a successful call whose answer is that the check fails — do not
 retry for a different verdict, and do not soften it to a pass.
 
-## The 11 tools
+## The 21 tools
 
 | Tool | Module | Use it for |
 |---|---|---|
 | `instrument_info` | general | Version, modules, tool inventory — call first |
-| `control_valve_size` | valve | IEC 60534-2-1 liquid/gas Cv & Kv sizing, choked/flashing/cavitation checks, multi-case sizing |
+| `control_valve_size` | valve | IEC 60534-2-1 liquid/gas Cv & Kv sizing, choked/flashing/cavitation checks, multi-case sizing (`cases_json`) |
+| `valve_noise` | valve | Transparent IEC 60534-8-3-informed aerodynamic noise screening (not normative licensed coefficients; `screening: true`) |
+| `valve_actuator_thrust` | valve | Unbalanced-plug actuator thrust screening with seat/packing loads and optional supply margin |
 | `psv_size` | relief | API 520 gas/liquid/steam relief area, API 526 orifice (`D`–`T`), 3% inlet-drop & backpressure checks |
+| `rupture_disc_size` | relief | API 520 Part I / ASME VIII rupture-disc area screening (gas/liquid/steam, Kd/Kc shown) |
 | `orifice_size` | flow | ISO 5167 orifice / Venturi / ISA 1932 nozzle by `bore`, `dp` or `flow`; permanent loss, turndown |
+| `restriction_orifice_size` | flow | Liquid/gas restriction-orifice bore, stages, choking/flashing screening |
+| `dp_level_range` | level | DP level/interface transmitter LRV/URV/span, zero shift and 4–20 mA calibration |
 | `thermowell_check` | thermowell | ASME PTC 19.3 TW-2016 wake-frequency resonance (Scruton and Reynolds conditions), steady/fatigue stress & pressure; `fatigue_limit_mpa` is required |
+| `temperature_sensor_check` | temperature | IEC 60751 RTD classes AA/A/B/C and IEC 60584-2 thermocouple K/J/T/E/N tolerance/range |
 | `loop_power_check` | loop | 24 VDC 4–20 mA 2-wire loop: resistance, terminal-voltage margin, max one-way cable length |
+| `is_loop_check` | loop | IEC 60079-11 intrinsic-safety entity check (U/I/P/C/L with cable proration) |
 | `pid_tune` | loop | FOPDT PI/PID tuning (`simc`, `lambda`, `ziegler_nichols`, `cohen_coon`) in ISA & parallel forms |
-| `sil_verify` | safety | IEC 61508-6 / 61511 PFDavg, RRF, KooN voting, imperfect proof testing, Route 1H SFF/HFT, LOPA target SIL |
+| `sil_verify` | safety | IEC 61508-6 / 61511 PFDavg, RRF, KooN voting, imperfect proof testing, Route 1H SFF/HFT, LOPA target SIL; `solve_for="proof_test_interval"` finds required test interval |
+| `lopa_worksheet` | safety | Single-scenario LOPA worksheet: IPL credit/product, required SIF PFD, target SIL check |
 | `cem_audit` | safety | ESD cause & effect audit: built-in templates, 2D Markdown/CSV grids, FAT, IEC 61131-3 ST and DWSIM export |
 | `alarm_audit` | alarm | ISA-18.2 / EEMUA 191 KPIs: flood rate, priority distribution, bad-actor share, conditioning |
 | `signal_scale` | signal | 4–20 mA ↔ engineering units both ways, % of span, NAMUR NE43 status |
+| `analyzer_sample_lag` | general | Sample tube/conditioning volume, velocity, lag, target lag and Reynolds regime screening |
+| `unit_convert` | general | Common unit conversions (pressure, temperature, length, mass/volumetric flow, power, volume, energy) |
 
-All 11 names above are the server's `tools/list` as of writing; trust `tools/list` /
-`instrument_info` over this list when they disagree.
+All 21 names above are the server's `tools/list` as of writing; trust `tools/list` /
+`instrument_info` over this list when they disagree. Structured MCP inputs use flat
+`*_json` string fields (`cases_json`, `subsystems_json`, `causes_json`, `effects_json`,
+`intersections_json`, `top_bad_actors_json`, `priority_counts_json`, `ipls_json`);
+legacy arrays are also accepted server-side.
 
 ## Rules that bite
 
@@ -111,11 +124,12 @@ All 11 names above are the server's `tools/list` as of writing; trust `tools/lis
   the SIL band — report it as the finding; never round it away.
 - **Tuning rules are alternatives, not truth.** Name which rule (`simc`, `lambda`,
   `ziegler_nichols`, `cohen_coon`) and form (ISA vs parallel) a PID answer used.
-- **`cases[]` inherit the top level and override it per entry.** `control_valve_size`
-  does not require `p1_bar_a`/`p2_bar_a` at the top level — each case may carry its own
-  pressures and flow, and anything left out falls back to the top-level value. Send
-  min/normal/max as one call and quote `governing_case`. `sil_verify`'s `subsystems[]`
-  works the same way (sensor / logic / final element).
+- **`cases` inherit the top level and override it per entry.** In MCP schemas send
+  `cases_json` (a JSON array string); REST/legacy callers may send `cases[]`.
+  `control_valve_size` does not require `p1_bar_a`/`p2_bar_a` at the top level — each
+  case may carry its own pressures and flow. Send min/normal/max as one call and quote
+  `governing_case`. `sil_verify`'s `subsystems_json` works the same way (sensor / logic
+  / final element).
 - **Defaults are screening values, not project data.** Water 998 kg/m³ and 1 cP, air
   MW 28.97 / k 1.4 / Z 1.0, PSV 10 % overpressure with Kd 0.975 (gas/steam) or 0.65
   (liquid), 24 V / 12 V minimum / 250 Ω / 21.5 mA loop, 18.1 Ω/km cable (1.0 mm² Cu),
@@ -140,6 +154,13 @@ All 11 names above are the server's `tools/list` as of writing; trust `tools/lis
   CAD for drawings (`hilir-cad`) and HILIR Process for the process side (`proc.hilir.app`).
 - `sil_verify` is the estate's authoritative SIL/LOPA tool (`runSIL` and `runLOPA` are disabled in HILIR Process). See `docs/CALCULATION-MANUAL.md` for every equation, default, and standard reference.
 - Analytical gas dispersion moved to HILIR Process Safety (`hilir-proc-safety`, `https://proc.hilir.app/mcp/safety`); 3D flammable dispersion is `hilir-proc-cfd` (`https://proc.hilir.app/mcp/cfd`).
+- `valve_noise` is a transparent screening estimate informed by IEC 60534-8-3, **not**
+  the licensed normative coefficient tables (licence sourcing is handled separately);
+  confirm valve noise with the vendor before design. `temperature_sensor_check` covers
+  K/J/T/E/N thermocouple classes 1–2. `is_loop_check` is an entity-parameter check, not
+  hazardous-area classification. `lopa_worksheet`, `rupture_disc_size`,
+  `restriction_orifice_size`, `valve_actuator_thrust`, `analyzer_sample_lag` and
+  `dp_level_range` are advisory screening calculations — state their limits with results.
 
 ## How the figures are worked out
 
@@ -161,12 +182,12 @@ row matches your client, and never rewrite the file to fit the client.
 
 - **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
   natively (folder name = `name`; the `description` decides when it loads).
-- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
-  HTTP, credential in the connector's auth header), and paste this skill's body into the
-  agent's **Instructions** (or a Topic) as operating guidance. When
-  `https://instrument.hilir.app/healthz/copilot` returns 200, prefer the compact profile
-  `https://instrument.hilir.app/mcp/copilot` (API key header `X-API-Key`, 3 tools,
-  paged results); otherwise use `https://instrument.hilir.app/mcp`.
+- **Microsoft Copilot Studio**: use the live compact profile
+  `https://instrument.hilir.app/mcp/copilot` (Streamable HTTP, API key header
+  `X-API-Key`; 3 flat tools `instrument_tools`, `instrument_call`, `instrument_result`,
+  12,000-char pages), and paste this skill's body or the concise instructions from
+  `instrument.hilir.app/llms.txt` into the agent's **Instructions** (or a Topic).
+  The full 21-tool surface remains at `https://instrument.hilir.app/mcp`.
 - **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
   URL and credential in the client's MCP/connector settings where supported, and paste
   this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
