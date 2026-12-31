@@ -165,7 +165,10 @@ legacy arrays are also accepted server-side.
   (Eq. 44). Table 4 `A_eta`/`St_p` are typical unless vendor data supplied; Clause
   6.2/6.4 warn above M_o=0.2, Clause 7 limits M_o≤1.0, M2≤0.8. The standard copy
   is held by the internal team (licence handled there); confirm final noise with
-  the vendor where it drives design.
+  the vendor where it drives design. Retrieval/validation sources (standard copy,
+  phonometry MIT cross-check, vendor/academic references) are recorded in the
+  repository `docs/REFERENCES.md`; `https://www.hilir.app/methods/instrument`
+  publishes the public method explanation.
 - **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
   natively (folder name = `name`; the `description` decides when it loads).
 - **Microsoft Copilot Studio**: use the live compact profile
