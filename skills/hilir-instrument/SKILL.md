@@ -25,6 +25,12 @@ URL:      https://instrument.hilir.app/mcp
 Headers:  Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
 ```
 
+Copilot Studio compact profile: `https://instrument.hilir.app/mcp/copilot`
+(`instrument_tools` / `instrument_call` / `instrument_result`, 12,000-char paged
+results) is planned and **not live as of 2026-12-31** — check
+`https://instrument.hilir.app/healthz/copilot` (200 = live) before using it; until
+then connect Copilot Studio to `/mcp` or wait for the deployment.
+
 The credential is an **estate key** from access.hilir.app (or an Access JWT with
 `aud = https://instrument.hilir.app`) carrying scope **`instrument:run`** — the single
 scope every route and tool checks. A `401` = no/invalid credential; a `403` = verified
@@ -157,7 +163,10 @@ row matches your client, and never rewrite the file to fit the client.
   natively (folder name = `name`; the `description` decides when it loads).
 - **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
   HTTP, credential in the connector's auth header), and paste this skill's body into the
-  agent's **Instructions** (or a Topic) as operating guidance.
+  agent's **Instructions** (or a Topic) as operating guidance. When
+  `https://instrument.hilir.app/healthz/copilot` returns 200, prefer the compact profile
+  `https://instrument.hilir.app/mcp/copilot` (API key header `X-API-Key`, 3 tools,
+  paged results); otherwise use `https://instrument.hilir.app/mcp`.
 - **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
   URL and credential in the client's MCP/connector settings where supported, and paste
   this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
