@@ -86,7 +86,7 @@ retry for a different verdict, and do not soften it to a pass.
 |---|---|---|
 | `instrument_info` | general | Version, modules, tool inventory — call first |
 | `control_valve_size` | valve | IEC 60534-2-1 liquid/gas Cv & Kv sizing, choked/flashing/cavitation checks, multi-case sizing (`cases_json`) |
-| `valve_noise` | valve | EN/IEC 60534-8-3:2011 aerodynamic noise: Clause 5 regimes, 33-band spectrum, pipe transmission loss, Clause 7 outlet/expander noise; A-weighted level at 1 m |
+| `valve_noise` | valve | EN/IEC 60534-8-3:2011 aerodynamic noise: Clause 5 standard, Clause 6.2/6.3/6.4 trims, Clause 7 outlet, Clause 8 measured data, Clause 9 fixed stages; 33-band A-weighted level at 1 m |
 | `valve_actuator_thrust` | valve | Unbalanced-plug actuator thrust screening with seat/packing loads and optional supply margin |
 | `psv_size` | relief | API 520 gas/liquid/steam relief area, API 526 orifice (`D`–`T`), 3% inlet-drop & backpressure checks |
 | `rupture_disc_size` | relief | API 520 Part I / ASME VIII rupture-disc area screening (gas/liquid/steam, Kd/Kc shown) |
@@ -154,36 +154,18 @@ legacy arrays are also accepted server-side.
   CAD for drawings (`hilir-cad`) and HILIR Process for the process side (`proc.hilir.app`).
 - `sil_verify` is the estate's authoritative SIL/LOPA tool (`runSIL` and `runLOPA` are disabled in HILIR Process). See `docs/CALCULATION-MANUAL.md` for every equation, default, and standard reference.
 - Analytical gas dispersion moved to HILIR Process Safety (`hilir-proc-safety`, `https://proc.hilir.app/mcp/safety`); 3D flammable dispersion is `hilir-proc-cfd` (`https://proc.hilir.app/mcp/cfd`).
-- `valve_noise` implements EN 60534-8-3:2011 / IEC 60534-8-3:2010 Clause 5 and
-  Clause 7 (regimes I–V, 33-band spectrum, pipe transmission loss, A-weighted external
-  level; Table 4 `A_eta`/`St_p` typical unless vendor values supplied). Clause 6 special
-  low-noise trims, Clause 8 measured efficiency factors and Clause 9 fixed downstream
-  stages are not implemented; Clause 7 limits are M_o≤1.0 and M2≤0.8. The standard copy
-  is held by the internal team (licence handled there); confirm final noise with the
-  vendor where it drives design. `temperature_sensor_check` covers K/J/T/E/N
-  thermocouple classes 1–2. `is_loop_check` is an entity-parameter check, not
-  hazardous-area classification. `lopa_worksheet`, `rupture_disc_size`,
-  `restriction_orifice_size`, `valve_actuator_thrust`, `analyzer_sample_lag` and
-  `dp_level_range` are advisory screening calculations — state their limits with results.
-
-## How the figures are worked out
-
-<https://www.hilir.app/methods/instrument> explains, for people, the standards or sources, formulas,
-flowcharts, defaults and limits behind the results. It is public and needs no sign-in.
-
-- When someone asks how a number was calculated, where the data comes from, or how far to
-  trust it, read that page, answer from it, and give them the link.
-- Put the link in any report that quotes a result.
-- `thermowell_check` was corrected in v0.5.0 and matches ASME's published example for a welded well. Results from earlier versions could pass a well that the standard rejects: run them again.
-- It needs `fatigue_limit_mpa`. Ask the user for the value from ASME PTC 19.3 TW Table 6-12.3-1 (material and construction, reduced for temperature); never invent it. Give the real viscosity for a gas, and `tip_thickness_mm` to have the tip checked.
-- Flanged and threaded results are not confirmed against the standard (`mounting_confirmed: false`). Say so, and recommend a full ASME calculation before the well is accepted.
-
-## Using this skill in any client
-
-This file is a portable Agent Skill (`name` + `description` frontmatter only) — the same
-file works unchanged wherever a client can read it. Skill support differs: use whichever
-row matches your client, and never rewrite the file to fit the client.
-
+- `valve_noise` implements EN 60534-8-3:2011 / IEC 60534-8-3:2010:
+  Clause 5 standard trim (regimes I–V, 33-band spectrum, pipe transmission loss,
+  A-weighted external level), Clause 6.2 single-stage multiple-passage trim
+  (`passage_length_mm`/`passage_diameter_mm` l/d bracket), Clause 6.3/6.4
+  multistage trims (`trim_type`, `num_stages`, `last_stage_area_m2` or
+  `last_stage_flow_coefficient_cn`, FLn; Eq. 31 correction for 6.3), Clause 7
+  outlet/expander noise when M_o>0.3, Clause 8 measured `measured_efficiency_points_json`
+  or `measured_spectrum_json`, and Clause 9 `downstream_stages_json` fixed stages
+  (Eq. 44). Table 4 `A_eta`/`St_p` are typical unless vendor data supplied; Clause
+  6.2/6.4 warn above M_o=0.2, Clause 7 limits M_o≤1.0, M2≤0.8. The standard copy
+  is held by the internal team (licence handled there); confirm final noise with
+  the vendor where it drives design.
 - **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
   natively (folder name = `name`; the `description` decides when it loads).
 - **Microsoft Copilot Studio**: use the live compact profile
