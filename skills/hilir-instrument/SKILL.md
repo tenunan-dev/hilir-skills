@@ -86,7 +86,7 @@ retry for a different verdict, and do not soften it to a pass.
 |---|---|---|
 | `instrument_info` | general | Version, modules, tool inventory — call first |
 | `control_valve_size` | valve | IEC 60534-2-1 liquid/gas Cv & Kv sizing, choked/flashing/cavitation checks, multi-case sizing (`cases_json`) |
-| `valve_noise` | valve | Transparent IEC 60534-8-3-informed aerodynamic noise screening (not normative licensed coefficients; `screening: true`) |
+| `valve_noise` | valve | EN/IEC 60534-8-3:2011 aerodynamic noise: Clause 5 regimes, 33-band spectrum, pipe transmission loss, Clause 7 outlet/expander noise; A-weighted level at 1 m |
 | `valve_actuator_thrust` | valve | Unbalanced-plug actuator thrust screening with seat/packing loads and optional supply margin |
 | `psv_size` | relief | API 520 gas/liquid/steam relief area, API 526 orifice (`D`–`T`), 3% inlet-drop & backpressure checks |
 | `rupture_disc_size` | relief | API 520 Part I / ASME VIII rupture-disc area screening (gas/liquid/steam, Kd/Kc shown) |
@@ -154,10 +154,14 @@ legacy arrays are also accepted server-side.
   CAD for drawings (`hilir-cad`) and HILIR Process for the process side (`proc.hilir.app`).
 - `sil_verify` is the estate's authoritative SIL/LOPA tool (`runSIL` and `runLOPA` are disabled in HILIR Process). See `docs/CALCULATION-MANUAL.md` for every equation, default, and standard reference.
 - Analytical gas dispersion moved to HILIR Process Safety (`hilir-proc-safety`, `https://proc.hilir.app/mcp/safety`); 3D flammable dispersion is `hilir-proc-cfd` (`https://proc.hilir.app/mcp/cfd`).
-- `valve_noise` is a transparent screening estimate informed by IEC 60534-8-3, **not**
-  the licensed normative coefficient tables (licence sourcing is handled separately);
-  confirm valve noise with the vendor before design. `temperature_sensor_check` covers
-  K/J/T/E/N thermocouple classes 1–2. `is_loop_check` is an entity-parameter check, not
+- `valve_noise` implements EN 60534-8-3:2011 / IEC 60534-8-3:2010 Clause 5 and
+  Clause 7 (regimes I–V, 33-band spectrum, pipe transmission loss, A-weighted external
+  level; Table 4 `A_eta`/`St_p` typical unless vendor values supplied). Clause 6 special
+  low-noise trims, Clause 8 measured efficiency factors and Clause 9 fixed downstream
+  stages are not implemented; Clause 7 limits are M_o≤1.0 and M2≤0.8. The standard copy
+  is held by the internal team (licence handled there); confirm final noise with the
+  vendor where it drives design. `temperature_sensor_check` covers K/J/T/E/N
+  thermocouple classes 1–2. `is_loop_check` is an entity-parameter check, not
   hazardous-area classification. `lopa_worksheet`, `rupture_disc_size`,
   `restriction_orifice_size`, `valve_actuator_thrust`, `analyzer_sample_lag` and
   `dp_level_range` are advisory screening calculations — state their limits with results.
