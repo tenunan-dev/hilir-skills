@@ -1,6 +1,6 @@
 ---
 name: hilir-struktur
-description: Analyse structures and run Eurocode design checks through the HILIR Struktur MCP server (struktur.hilir.app) — 69 tools for 3D frames, slabs and walls; concrete, steel, joint, cable, crack and deflection checks; footings, piles, retaining walls and slopes; earthquake, pushover and dynamic wind; road and cable bridges; jetties, breakwaters and offshore jackets and floaters; bar bending schedules; and sewers, pump stations, storm drains, detention, culverts and earthworks to Malaysian guides. Use when the user asks to analyse or size a structure, foundation, bridge, jetty, jacket or floater, check a member or connection to Eurocode, schedule rebar, size a sewer, drain, OSD tank or culvert, compute cut and fill, or produce a calculation sheet.
+description: Analyse structures and run Eurocode design checks through the HILIR Struktur MCP server (struktur.hilir.app) — 72 tools for 3D frames, slabs and walls; concrete, steel, joint, cable, crack and deflection checks; footings, piles, retaining walls and slopes; earthquake, pushover and dynamic wind; road and cable bridges; jetties, breakwaters and offshore jackets and floaters; bar bending schedules; and sewers, pump stations, storm drains, detention, culverts and earthworks to Malaysian guides. Use when the user asks to analyse or size a structure, foundation, bridge, jetty, jacket or floater, check a member or connection to Eurocode, schedule rebar, size a sewer, drain, OSD tank or culvert, compute cut and fill, or produce a calculation sheet.
 ---
 
 # HILIR Struktur — structural analysis and Eurocode checks over MCP
@@ -19,9 +19,17 @@ say so with the answer.
 ## Connect
 
 ```
-URL:      https://struktur.hilir.app/mcp
-Headers:  Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
+URL (compact Copilot Studio): https://struktur.hilir.app/mcp/copilot   (struktur_tools, struktur_call, struktur_result)
+URL (full MCP):               https://struktur.hilir.app/mcp
+Function endpoints:           /mcp/model, /mcp/design, /mcp/ground, /mcp/bridges, /mcp/marine, /mcp/offshore, /mcp/civil
+Headers:                      Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
 ```
+
+The full `/mcp` endpoint lists all 72 tools. The compact `/mcp/copilot` profile exposes three plain
+tools: `struktur_tools` lists every tool and with `tool` returns its schema and example;
+`struktur_call({tool, arguments_json})` runs any tool; `struktur_result({cursor})` continues large
+results until `done`. The function endpoints list only their own 15–30 tool allowlist and share the
+same projects, revisions and records; every endpoint checks the `struktur:run` scope.
 
 The credential is an **estate key** from access.hilir.app (or an Access JWT with
 `aud = https://struktur.hilir.app`) carrying the scope **`struktur:run`**, the single scope
@@ -73,12 +81,12 @@ before the larger tools: the descriptions in `tools/list` are shortened.
 | Stormwater | `storm_drain_check` (MSMA IDF and rational method) → `osd_design` for on-site detention → `culvert_check` (HDS-5) at crossings |
 | Earthworks | `earthworks_volume` between surveyed ground and a platform or design surface |
 
-## The 69 tools
+## The 72 tools
 
 - **Discovery (3):** `get_capabilities`, `get_model_schema`, `code_pack_info`
 - **Projects (5):** `project_create`, `project_list`, `project_open`, `project_archive`
   (hide or restore), `project_purge` (permanent; a real project needs `confirm` = exact name)
-- **Model (4):** `model_apply`, `model_validate`, `combinations_generate`, `stages_generate`
+- **Model (7):** `model_apply`, `model_edit` (one item at a time), `model_validate`, `combinations_generate`, `stages_generate`, `results_summary`, `project_compare`
 - **Generators (5, each replaces the model):** `frame_generate`, `jetty_generate`,
   `girder_bridge_generate`, `cable_bridge_generate`, `jacket_generate`
 - **Loads (6):** `wind_pressure`, `seismic_spectrum`, `wave_conditions`,
@@ -200,9 +208,12 @@ row matches your client, and never rewrite the file to fit the client.
 
 - **Claude Code / Claude, GitHub Copilot-committed skills, ZCode**: reads `SKILL.md`
   natively (folder name = `name`; the `description` decides when it loads).
-- **Microsoft Copilot Studio**: add the MCP server as a custom connector (Streamable
-  HTTP, credential in the connector's auth header), and paste this skill's body into the
-  agent's **Instructions** (or a Topic) as operating guidance.
+- **Microsoft Copilot Studio**: add `https://struktur.hilir.app/mcp/copilot` as the MCP server
+  (Streamable HTTP, API key header `Authorization: Bearer <credential>` or `X-Api-Key:
+  <credential>`). Use `struktur_tools`, `struktur_call` and `struktur_result`; paste
+  `docs/COPILOT-AGENT.md` (or this skill's body) into the agent's **Instructions**. For direct
+  tool calling add one function endpoint (e.g. `/mcp/design`) instead. Keep the enabled tool set
+  small; a smaller, purpose-specific agent is more reliable.
 - **ChatGPT, Gemini, Mistral (Le Chat/Vibe), DeepSeek, Z.ai (GLM)**: put the MCP server
   URL and credential in the client's MCP/connector settings where supported, and paste
   this skill's body into the custom-GPT / Gem / agent / developer instructions. Where a
