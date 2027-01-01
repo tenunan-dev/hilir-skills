@@ -1,6 +1,6 @@
 ---
 name: hilir-struktur
-description: Analyse structures and run Eurocode design checks through the HILIR Struktur MCP server (struktur.hilir.app) — 83 tools for 3D frames, slabs and walls; concrete, steel, joint, cable, crack and deflection checks; footings, piles, retaining walls and slopes; earthquake, pushover and dynamic wind; road and cable bridges; jetties, breakwaters and offshore jackets and floaters; bar bending schedules; and sewers, pump stations, storm drains, detention, culverts and earthworks to Malaysian guides. Use when the user asks to analyse or size a structure, foundation, bridge, jetty, jacket or floater, check a member or connection to Eurocode, schedule rebar, size a sewer, drain, OSD tank or culvert, compute cut and fill, or produce a calculation sheet.
+description: Analyse structures and run Eurocode design checks through the HILIR Struktur MCP server (struktur.hilir.app) — 85 tools for 3D frames, slabs and walls; concrete, steel, joint, cable, crack and deflection checks; footings, piles, retaining walls and slopes; earthquake, pushover and dynamic wind; road and cable bridges; jetties, breakwaters and offshore jackets and floaters; bar bending schedules; and sewers, pump stations, storm drains, detention, culverts and earthworks to Malaysian guides. Use when the user asks to analyse or size a structure, foundation, bridge, jetty, jacket or floater, check a member or connection to Eurocode, schedule rebar, size a sewer, drain, OSD tank or culvert, compute cut and fill, or produce a calculation sheet.
 ---
 
 # HILIR Struktur — structural analysis and Eurocode checks over MCP
@@ -25,7 +25,7 @@ Function endpoints:           /mcp/model, /mcp/design, /mcp/ground, /mcp/bridges
 Headers:                      Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
 ```
 
-The full `/mcp` endpoint lists all 83 tools. The compact `/mcp/copilot` profile exposes three plain
+The full `/mcp` endpoint lists all 85 tools. The compact `/mcp/copilot` profile exposes three plain
 tools: `struktur_tools` lists every tool and with `tool` returns its schema and example;
 `struktur_call({tool, arguments_json})` runs any tool; `struktur_result({cursor})` continues large
 results until `done`. The function endpoints list only their own 15–30 tool allowlist and share the
@@ -81,7 +81,7 @@ before the larger tools: the descriptions in `tools/list` are shortened.
 | Stormwater | `storm_drain_check` (MSMA IDF and rational method) → `osd_design` for on-site detention → `culvert_check` (HDS-5) at crossings |
 | Earthworks | `earthworks_volume` between surveyed ground and a platform or design surface |
 
-## The 83 tools
+## The 85 tools
 
 - **Discovery (3):** `get_capabilities`, `get_model_schema`, `code_pack_info`
 - **Projects (5):** `project_create`, `project_list`, `project_open`, `project_archive`
@@ -89,11 +89,12 @@ before the larger tools: the descriptions in `tools/list` are shortened.
 - **Model (7):** `model_apply`, `model_edit` (one item at a time), `model_validate`, `combinations_generate`, `stages_generate`, `results_summary`, `project_compare`
 - **Generators (5, each replaces the model):** `frame_generate`, `jetty_generate`,
   `girder_bridge_generate`, `cable_bridge_generate`, `jacket_generate`
-- **Loads (6):** `wind_pressure`, `seismic_spectrum`, `wave_conditions`,
-  `wave_loads_generate`, `traffic_loads_generate`, `prestress_generate`
-- **Analysis and output (6):** `analysis_run` (`linear`, `second_order`, `nonlinear`, `staged`,
+- **Loads (7):** `wind_pressure`, `seismic_spectrum`, `wave_conditions`,
+  `wave_loads_generate`, `traffic_loads_generate`, `prestress_generate`, `railway_traffic_generate`
+  (EN 1991-2 LM71/SW/0/SW/2 span effects and dynamic factor)
+- **Analysis and output (7):** `analysis_run` (`linear`, `second_order`, `nonlinear`, `staged`,
   `modal`, `response_spectrum`), `analysis_status`, `results_get`, `run_record`, `calc_sheet`,
-  `export_payload`
+  `export_payload`, `time_history_analysis` (linear SDOF Newmark from an accelerogram)
 - **Members and joints (12):** `section_properties`, `member_check` (`rc_beam`, `rc_column`,
   `steel`), `panel_check`, `service_check`, `connection_check`, `cable_check`, `composite_beam_check`
   (EN 1994-1-1 simply supported steel-concrete beam: studs, degree of connection, plastic bending),
@@ -174,7 +175,7 @@ Always pass on `not_checked`, `outside_scope`, `assumptions` and the code pack b
 
 - A design aid: the responsible engineer checks and signs the design.
 - 3,000 nodes, 5,000 members, 800 panels and 250 combinations.
-- Material stays linear in `analysis_run`: no yielding or cracking, no time history. Pushover
+- Material stays linear in `analysis_run`: no yielding or cracking; only a linear SDOF time history is offered. Pushover
   covers plane steel frames only. No fire design, class 4 steel sections, or seismic ductile detailing.
 - No stiffened or hollow-section steel joints.
 - Drainage: steady peak flows (no sewer surcharge), culverts full at the outlet, earthworks without
