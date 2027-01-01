@@ -1,6 +1,6 @@
 ---
 name: hilir-struktur
-description: Analyse structures and run Eurocode design checks through the HILIR Struktur MCP server (struktur.hilir.app) — 79 tools for 3D frames, slabs and walls; concrete, steel, joint, cable, crack and deflection checks; footings, piles, retaining walls and slopes; earthquake, pushover and dynamic wind; road and cable bridges; jetties, breakwaters and offshore jackets and floaters; bar bending schedules; and sewers, pump stations, storm drains, detention, culverts and earthworks to Malaysian guides. Use when the user asks to analyse or size a structure, foundation, bridge, jetty, jacket or floater, check a member or connection to Eurocode, schedule rebar, size a sewer, drain, OSD tank or culvert, compute cut and fill, or produce a calculation sheet.
+description: Analyse structures and run Eurocode design checks through the HILIR Struktur MCP server (struktur.hilir.app) — 83 tools for 3D frames, slabs and walls; concrete, steel, joint, cable, crack and deflection checks; footings, piles, retaining walls and slopes; earthquake, pushover and dynamic wind; road and cable bridges; jetties, breakwaters and offshore jackets and floaters; bar bending schedules; and sewers, pump stations, storm drains, detention, culverts and earthworks to Malaysian guides. Use when the user asks to analyse or size a structure, foundation, bridge, jetty, jacket or floater, check a member or connection to Eurocode, schedule rebar, size a sewer, drain, OSD tank or culvert, compute cut and fill, or produce a calculation sheet.
 ---
 
 # HILIR Struktur — structural analysis and Eurocode checks over MCP
@@ -25,7 +25,7 @@ Function endpoints:           /mcp/model, /mcp/design, /mcp/ground, /mcp/bridges
 Headers:                      Authorization: Bearer <credential>   (or X-Api-Key: <credential>)
 ```
 
-The full `/mcp` endpoint lists all 79 tools. The compact `/mcp/copilot` profile exposes three plain
+The full `/mcp` endpoint lists all 83 tools. The compact `/mcp/copilot` profile exposes three plain
 tools: `struktur_tools` lists every tool and with `tool` returns its schema and example;
 `struktur_call({tool, arguments_json})` runs any tool; `struktur_result({cursor})` continues large
 results until `done`. The function endpoints list only their own 15–30 tool allowlist and share the
@@ -81,7 +81,7 @@ before the larger tools: the descriptions in `tools/list` are shortened.
 | Stormwater | `storm_drain_check` (MSMA IDF and rational method) → `osd_design` for on-site detention → `culvert_check` (HDS-5) at crossings |
 | Earthworks | `earthworks_volume` between surveyed ground and a platform or design surface |
 
-## The 79 tools
+## The 83 tools
 
 - **Discovery (3):** `get_capabilities`, `get_model_schema`, `code_pack_info`
 - **Projects (5):** `project_create`, `project_list`, `project_open`, `project_archive`
@@ -94,11 +94,12 @@ before the larger tools: the descriptions in `tools/list` are shortened.
 - **Analysis and output (6):** `analysis_run` (`linear`, `second_order`, `nonlinear`, `staged`,
   `modal`, `response_spectrum`), `analysis_status`, `results_get`, `run_record`, `calc_sheet`,
   `export_payload`
-- **Members and joints (10):** `section_properties`, `member_check` (`rc_beam`, `rc_column`,
+- **Members and joints (12):** `section_properties`, `member_check` (`rc_beam`, `rc_column`,
   `steel`), `panel_check`, `service_check`, `connection_check`, `cable_check`, `composite_beam_check`
   (EN 1994-1-1 simply supported steel-concrete beam: studs, degree of connection, plastic bending),
   `fire_check` (EN 1993-1-2 unprotected steel standard fire: heating, critical temperature, bending),
-  `seismic_detailing_check` (EN 1998-1 DCM/DCH detailing screening) and `class4_section_check` (EN 1993-1-5 plate effective width)
+  `seismic_detailing_check` (EN 1998-1 DCM/DCH detailing screening), `class4_section_check` (EN 1993-1-5 plate effective width),
+  `section_library` (standard IPE/HE/UB/UC section properties) and `wind_fatigue_check` (Weibull wind fatigue screening)
 - **Ground (7):** `footing_check`, `pile_check`, `retaining_wall_check`, `sheet_pile_check`,
   `slope_check`, `raft_check` (rigid raft bearing and elastic settlement screening),
   `retaining_systems_check` (MSE/soil-nail external stability screening)
@@ -106,11 +107,12 @@ before the larger tools: the descriptions in `tools/list` are shortened.
   masts), `bridge_deck_wind`
 - **Prestressed girders (2):** `prestressed_girder_check` (cast in place, post-tensioned),
   `precast_girder_check` (typed moments, optional slab cast on top)
-- **Marine and coastal (7):** `berthing_check`, `mooring_check`, `rock_armour_check`,
-  `wave_overtopping`, `caisson_wave_check`, `caisson_floating`, `scour_check`
-- **Offshore (9):** `tubular_member_check`, `tubular_joint_check`, `offshore_pile_check`,
+- **Marine and coastal (8):** `berthing_check`, `mooring_check`, `rock_armour_check`,
+  `wave_overtopping`, `caisson_wave_check`, `caisson_floating`, `scour_check`, `wave_impact_check`
+- **Offshore (10):** `tubular_member_check`, `tubular_joint_check`, `offshore_pile_check`,
   `jacket_fatigue_check`, `fatigue_check` (one steel detail of any structure),
-  `gravity_platform_check`, `floater_stability`, `floater_motions`, `floater_mooring_check`
+  `gravity_platform_check`, `floater_stability`, `floater_motions`, `floater_mooring_check`,
+  `dynamic_mooring_check` (SDOF mooring surge screening)
 - **Pushover and rebar (2):** `pushover_analysis`, `bar_schedule`
 - **Drainage and earthworks (7):** `sewer_design`, `pump_station_design`, `storm_drain_check`,
   `osd_design`, `culvert_check`, `earthworks_volume`, `hydrograph_routing_check` (level-pool pond routing)
