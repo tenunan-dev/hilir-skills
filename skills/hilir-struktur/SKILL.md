@@ -94,13 +94,14 @@ before the larger tools: the descriptions in `tools/list` are shortened.
 - **Analysis and output (6):** `analysis_run` (`linear`, `second_order`, `nonlinear`, `staged`,
   `modal`, `response_spectrum`), `analysis_status`, `results_get`, `run_record`, `calc_sheet`,
   `export_payload`
-- **Members and joints (8):** `section_properties`, `member_check` (`rc_beam`, `rc_column`,
+- **Members and joints (10):** `section_properties`, `member_check` (`rc_beam`, `rc_column`,
   `steel`), `panel_check`, `service_check`, `connection_check`, `cable_check`, `composite_beam_check`
   (EN 1994-1-1 simply supported steel-concrete beam: studs, degree of connection, plastic bending),
   `fire_check` (EN 1993-1-2 unprotected steel standard fire: heating, critical temperature, bending),
   `seismic_detailing_check` (EN 1998-1 DCM/DCH detailing screening) and `class4_section_check` (EN 1993-1-5 plate effective width)
-- **Ground (5):** `footing_check`, `pile_check`, `retaining_wall_check`, `sheet_pile_check`,
-  `slope_check`
+- **Ground (7):** `footing_check`, `pile_check`, `retaining_wall_check`, `sheet_pile_check`,
+  `slope_check`, `raft_check` (rigid raft bearing and elastic settlement screening),
+  `retaining_systems_check` (MSE/soil-nail external stability screening)
 - **Dynamic wind (3):** `tall_building_wind`, `slender_structure_wind` (stacks, flares,
   masts), `bridge_deck_wind`
 - **Prestressed girders (2):** `prestressed_girder_check` (cast in place, post-tensioned),
@@ -111,8 +112,8 @@ before the larger tools: the descriptions in `tools/list` are shortened.
   `jacket_fatigue_check`, `fatigue_check` (one steel detail of any structure),
   `gravity_platform_check`, `floater_stability`, `floater_motions`, `floater_mooring_check`
 - **Pushover and rebar (2):** `pushover_analysis`, `bar_schedule`
-- **Drainage and earthworks (6):** `sewer_design`, `pump_station_design`, `storm_drain_check`,
-  `osd_design`, `culvert_check`, `earthworks_volume`
+- **Drainage and earthworks (7):** `sewer_design`, `pump_station_design`, `storm_drain_check`,
+  `osd_design`, `culvert_check`, `earthworks_volume`, `hydrograph_routing_check` (level-pool pond routing)
 
 Trust `tools/list` over this list when they disagree.
 
@@ -174,8 +175,11 @@ Always pass on `not_checked`, `outside_scope`, `assumptions` and the code pack b
 - Material stays linear in `analysis_run`: no yielding or cracking, no time history. Pushover
   covers plane steel frames only. No fire design, class 4 steel sections, or seismic ductile detailing.
 - No stiffened or hollow-section steel joints.
-- Drainage: steady peak flows (no surcharge or hydrograph routing), culverts full at the outlet,
-  earthworks without batters.
+- Drainage: steady peak flows (no sewer surcharge), culverts full at the outlet, earthworks without
+  batters; `hydrograph_routing_check` routes a user inflow through user storage/rating curves only.
+- `fire_check` is EN 1993-1-2 unprotected steel section bending only (no protected steel, buckling or concrete fire).
+  `class4_section_check` screens one plate; `seismic_detailing_check` screens EN 1998-1 geometry and hoop rules only;
+  `retaining_systems_check` is external stability of an MSE/soil-nail block only (no internal pull-out or global stability).
 - Concrete is uncracked unless you set `stiffness_factor`, and no initial sway imperfection
   is added: apply equivalent horizontal loads yourself.
 - Offshore: fatigue steps regular waves through a linear structure (no wave spectra). Floater
